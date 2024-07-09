@@ -237,8 +237,8 @@ int main()
 #if	defined (MODBUS_RTU_SLAVE)
     	MODS_Poll();
 #endif
-    	isFallbacked();
-    	usleep(1000000);
+//    	isFallbacked();
+//    	usleep(1000000);
 //    	bsp_printf("pi=%f\n\r",3.1415);
 //    	ret32 = xgpio_i2c_reg16_read(I2C_NO_0, 0x80>>1, 0x0000, &ret8, STRETCH_ON);
     }
