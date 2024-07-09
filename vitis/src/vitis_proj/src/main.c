@@ -132,8 +132,7 @@ int main()
     if (!Status)
     {
 //    	isFallbacked();
-//    	WATCHDOG_TIMER_CFG(0x0001ffff);
-    	WATCHDOG_TIMER_CFG(0x400FFFFF);
+//    	WATCHDOG_TIMER_CFG(0x400FFFFF);
     	ISSUE_IPROG(0x00B00000);
     }
     bsp_printf(TXT_GREEN "hahah\n\r" TXT_RST);

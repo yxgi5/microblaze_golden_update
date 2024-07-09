@@ -5,7 +5,7 @@ set_property BITSTREAM.CONFIG.CONFIGRATE 50 [current_design]
 set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 4 [current_design]
 set_property BITSTREAM.CONFIG.SPI_FALL_EDGE Yes [current_design]
 set_property BITSTREAM.CONFIG.CONFIGFALLBACK ENABLE [current_design]
-#set_property BITSTREAM.CONFIG.TIMER_CFG 32'h01FFFFFF [current_design]
+set_property BITSTREAM.CONFIG.TIMER_CFG 32'h01FFFFFF [current_design]
 set_property CONFIG_MODE SPIx4 [current_design]
 
 create_clock -period 5.000 [get_ports sys_clk_p]
