@@ -39,7 +39,7 @@ int hwcap_init(void)
 	return XST_SUCCESS;
 }
 
-// after write, call this function at least twice, then value correct
+// after write or to read diffrent reg, call this function at least twice, then value correct
 // ConfigReg defined in xhwicap_i.h ref to ug470
 u32 hwicap_GetConfigReg(XHwIcap *InstancePtr, u32 ConfigReg, u32 *RegData)
 {
@@ -265,7 +265,7 @@ int ISSUE_IPROG(u32 iprog_address)
 * @note		None
 *
 ******************************************************************************/
-int READ_IDCODE(u32 *IdCode)
+static int READ_IDCODE_CFG(u32 *IdCode)
 {
 //	int Status;
 	u32 Index;
@@ -361,6 +361,15 @@ int READ_IDCODE(u32 *IdCode)
 	return XST_SUCCESS;
 }
 
+int READ_IDCODE(u32 *IdCode)
+{
+	int Status;
+
+	Status = READ_IDCODE_CFG(IdCode); // dummy read
+	Status = READ_IDCODE_CFG(IdCode);
+
+	return Status;
+}
 
 /*****************************************************************************/
 /**
@@ -376,7 +385,7 @@ int READ_IDCODE(u32 *IdCode)
 *
 ******************************************************************************/
 #define XHI_BOOTSTS_READ		0x2802C001	// see ug470: 0b10110 << 13 = 0x2c000
-int READ_BOOTSTS(u32 *StsCode)
+static int READ_BOOTSTS_CFG(u32 *StsCode)
 {
 //	int Status;
 	u32 Index;
@@ -472,13 +481,23 @@ int READ_BOOTSTS(u32 *StsCode)
 	return XST_SUCCESS;
 }
 
+int READ_BOOTSTS(u32 *StsCode)
+{
+	int Status;
+
+	Status = READ_BOOTSTS_CFG(StsCode); // dummy read
+	Status = READ_BOOTSTS_CFG(StsCode);
+
+	return Status;
+}
+
 int isFallbacked(void)
 {
 	u32 StsCode;
 
 	READ_BOOTSTS(&StsCode);
-	bsp_printf("StsCode = 0x%08x\n\r", StsCode);
-	if(CHB(StsCode, BIT32(1)))
+	bsp_printf("StsCode = 0x%08x\n\r", (unsigned int)StsCode);
+	if(CHKB(StsCode, BIT32(1)) || CHKB(StsCode, BIT32(9)) )
 	{
 		return 1;
 	}
@@ -489,7 +508,7 @@ int isFallbacked(void)
 }
 
 #define XHI_WDT_READ		0x28022001	// see ug470: 0b10001 << 13 = 0x22000  Packet Type 1, last 1 is WORD_COUNT=1, 0x28 ref to XHwIcap_Type1Read()
-int READ_WDT(u32 *StsCode)
+static int READ_WDT_CFG(u32 *timer_value)
 {
 //	int Status;
 	u32 Index;
@@ -580,10 +599,39 @@ int READ_WDT(u32 *StsCode)
 	/*
 	 * Return the IDCODE value
 	 */
-	*StsCode =   XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_RF_OFFSET);
+	*timer_value =   XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_RF_OFFSET);
 
 	return XST_SUCCESS;
 }
 
+int READ_WDT(u32 *timer_value)
+{
+	int Status;
+
+	Status = READ_WDT_CFG(timer_value); // dummy read
+	Status = READ_WDT_CFG(timer_value);
+
+	return Status;
+}
 
 #endif // #if defined (XPAR_XHWICAP_NUM_INSTANCES)
+
+
+/*
+usage:
+```
+    Status = isFallbacked();
+    bsp_printf("isFallbacked = %d\n\r", Status);
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    if (!Status)
+    {
+    	u32 RegVal;
+    	READ_WDT(&RegVal);
+    	if(RegVal==0)
+    	{
+    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
+    	}
+    	ISSUE_IPROG(0x00B00000);
+    }
+```
+*/

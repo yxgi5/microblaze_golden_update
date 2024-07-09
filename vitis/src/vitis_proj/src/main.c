@@ -105,37 +105,46 @@ int main()
 //    MODS_VarInit();
 //#endif // MODBUS_RTU_SLAVE
 //#endif // __UARTLITE_FIFO_H__
+
+
     hwcap_init();
-//    WATCHDOG_TIMER_CFG(0x400FFFFF);
-//    WATCHDOG_TIMER_CFG(0);
+    WATCHDOG_TIMER_CFG(0x400FFFFF);
+    READ_IDCODE(&Status);
+    bsp_printf("IDCODE = %08x\n\r", Status);
     READ_WDT(&Status);
-    bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
+	bsp_printf("watchdog timer = %08x\n\r", Status);
+    READ_WDT(&Status);
+	bsp_printf("watchdog timer = %08x\n\r", Status);
+    READ_WDT(&Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
+    READ_WDT(&Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
     hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
-    bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
     hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
-	bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
-	hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
-	bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
+    hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
+    hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
+    hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
+    bsp_printf("watchdog timer = %08x\n\r", Status);
+    Status = isFallbacked();
+	Status = isFallbacked();
     Status = isFallbacked();
     Status = isFallbacked();
     Status = isFallbacked();
     Status = isFallbacked();
     Status = isFallbacked();
     Status = isFallbacked();
-    Status = isFallbacked();
-    Status = isFallbacked();
-    bsp_printf(TXT_GREEN "isFallbacked = %d\n\r" TXT_RST, Status);
-//    hwicap_GetConfigReg(&HwIcap0, XHI_TIMER, &Status);
-//	bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
-//	READ_WDT(&Status);
-//	bsp_printf(TXT_GREEN "watchdog timer = %x\n\r" TXT_RST, (u32)Status);
+    bsp_printf("isFallbacked = %d\n\r", Status);
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
     if (!Status)
     {
-//    	isFallbacked();
 //    	WATCHDOG_TIMER_CFG(0x400FFFFF);
     	ISSUE_IPROG(0x00B00000);
     }
-    bsp_printf(TXT_GREEN "hahah\n\r" TXT_RST);
+    //bsp_printf("hahah\n\r");
 
 #if defined(__SIL9136_H__)
     sil9136_config();
