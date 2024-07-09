@@ -1,0 +1,17 @@
+# 镜像分布
+fsbl+elf=update镜像
+```
+golden      fsbl     elf
+0-8fffff  | 900000 | 1100000    
+8d3e40      76de40   1687d4     19MB    32MB
+```
+
+# update镜像 tips
+write_cfgmem产生的镜像从0开始的空区域(gap)填充了FF，需要把 golden 区的gap去掉
+```
+dd if=BOOT.bin bs=1 skip=9437184 of=output.bin
+```
+这个就是可以直接网络升级的update镜像，这里总体展示从0x00900000开始烧写
+
+# 后续改进
+需要做命令单独升级golden区，eeprom要记录update区起始地址，flash型号容量也要记录
