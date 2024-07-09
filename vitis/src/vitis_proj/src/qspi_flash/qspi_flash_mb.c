@@ -269,8 +269,8 @@ int qspi_update(u32 total_bytes, const u8 *flash_data)
     u8 process_percent = 0;
     u32 writed_len = 0;
     u32 readed_len = 0;
-    u32 write_addr = 0;
-    u32 read_addr = 0;
+    u32 write_addr = 0x00900000;
+    u32 read_addr = 0x00900000;
     char msg[60];
     float start_time, over_time;
     float elapsed_time;
@@ -281,7 +281,7 @@ int qspi_update(u32 total_bytes, const u8 *flash_data)
     printf("Performing Erase Operation...\r\n");
     send_msg("Performing Erase Operation...\r\n");
 //    start_time = get_time_s();
-    FlashErase(&XSpiInstance, 0, total_bytes);
+    FlashErase(&XSpiInstance, 0x00900000, total_bytes);
 //    over_time = get_time_s();
 //    elapsed_time = over_time - start_time;
     printf("Erase Operation Successful.\r\n");

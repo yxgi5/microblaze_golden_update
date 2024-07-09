@@ -68,7 +68,7 @@ int main()
     	{
     		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
     	}
-    	ISSUE_IPROG(0x00B00000);
+    	ISSUE_IPROG(0x00900000);
     }
     bsp_printf("this is golden image\n\r");
 
