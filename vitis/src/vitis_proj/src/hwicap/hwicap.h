@@ -16,6 +16,7 @@ int ISSUE_IPROG(u32 iprog_address);
 int READ_IDCODE(u32 *IdCode);
 int READ_BOOTSTS(u32 *StsCode);
 int isFallbacked(void);
+int READ_WDT(u32 *timer_value);
 
 #endif // #if defined (XPAR_XHWICAP_NUM_INSTANCES)
 

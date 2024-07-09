@@ -281,7 +281,7 @@ int Uart0_Init(void)
 #if defined (MODBUS_RTU_SLAVE)
 	Status = rs485_heir_xuart_setup();
 #else
-	Status = XUartLite_Initialize(UartPtr, DeviceId);
+	Status = XUartLite_Initialize(&UartLite0, XPAR_UARTLITE_0_DEVICE_ID);
 #endif //#if defined (MODBUS_RTU_SLAVE)
 	if (Status != XST_SUCCESS) {
 		bsp_printf(TXT_RED "XUartLite_Initialize failed...\r\n" TXT_RST);

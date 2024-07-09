@@ -29,3 +29,42 @@ source /opt/Xilinx/Vitis/2020.1/settings64.sh
 // for fpga
 program_flash -f BOOT.bin -offset 0 -flash_type mt25ql256-spi-x1_x2_x4 -erase_only -cable type xilinx_tcf
 ```
+
+# output
+```
+
+***************************
+Test common API.
+
+Jul  9 2024, UTC 06:08:31
+hardware ver = 0x00000001
+software ver = 0x00000001
+***************************
+StsCode = 0x00000001
+isFallbacked = 0
+
+
+***************************
+Test common API.
+
+Jul  9 2024, UTC 06:08:31
+hardware ver = 0x00000001
+software ver = 0x00000001
+***************************
+StsCode = 0x00000D03
+isFallbacked = 1
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+StsCode = 0x00000D03
+
+```
