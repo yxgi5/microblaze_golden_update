@@ -69,10 +69,10 @@ bsp config n_tx_descriptors 512
  */
 
 // if you want to use follow liwp related module at the same time, keep a single `server_netif` definition
-//#define UDP_COMMAND_SRV
-//#define TCP_COMMAND_SRV
-//#define UDP_UPDATE
-//#define TCP_UPDATE
+#define UDP_COMMAND_SRV
+#define TCP_COMMAND_SRV
+#define UDP_UPDATE
+#define TCP_UPDATE
 /* TCP_UPDATE need bigger tcp_snd_buf than default
 domain active
 bsp setlib -name lwip211

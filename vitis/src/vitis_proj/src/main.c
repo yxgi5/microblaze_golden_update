@@ -144,7 +144,7 @@ int main()
 //    	WATCHDOG_TIMER_CFG(0x400FFFFF);
     	ISSUE_IPROG(0x00B00000);
     }
-    //bsp_printf("hahah\n\r");
+    bsp_printf("this is golden image\n\r");
 
 #if defined(__SIL9136_H__)
     sil9136_config();
@@ -261,8 +261,8 @@ int main()
 #if	defined (MODBUS_RTU_SLAVE)
     	MODS_Poll();
 #endif
-    	isFallbacked();
-    	usleep(1000000);
+//    	isFallbacked();
+//    	usleep(1000000);
 //    	bsp_printf("pi=%f\n\r",3.1415);
 //    	ret32 = xgpio_i2c_reg16_read(I2C_NO_0, 0x80>>1, 0x0000, &ret8, STRETCH_ON);
     }
