@@ -39,7 +39,7 @@ int hwcap_init(void)
 	return XST_SUCCESS;
 }
 
-
+// after write, call this function at least twice, then value correct
 // ConfigReg defined in xhwicap_i.h ref to ug470
 u32 hwicap_GetConfigReg(XHwIcap *InstancePtr, u32 ConfigReg, u32 *RegData)
 {
@@ -64,6 +64,7 @@ int WATCHDOG_TIMER_CFG(u32 timer_value)
 	u32 Index;
 	u32 Retries;
 
+	// ref to xapp1247 table 3
 	u32 SendtoFIFO[12] =
 	{
 		0xFFFFFFFF, /* Dummy Word */
@@ -487,7 +488,7 @@ int isFallbacked(void)
 	}
 }
 
-#define XHI_WDT_READ		0x28022001	// see ug470: 0b10110 << 13 = 0x2c000
+#define XHI_WDT_READ		0x28022001	// see ug470: 0b10001 << 13 = 0x22000  Packet Type 1, last 1 is WORD_COUNT=1, 0x28 ref to XHwIcap_Type1Read()
 int READ_WDT(u32 *StsCode)
 {
 //	int Status;
@@ -500,7 +501,7 @@ int READ_WDT(u32 *StsCode)
 		XHI_SYNC_PACKET,    /* Sync Word*/
 		XHI_NOOP_PACKET,    /* Type 1 NO OP */
 		XHI_NOOP_PACKET,    /* Type 1 NO OP */
-		XHI_BOOTSTS_READ, /* Read Product ID Code Register */
+		XHI_WDT_READ, 		/* Read Product WDT Register */
 		XHI_NOOP_PACKET,    /* Type 1 NO OP */
 		XHI_NOOP_PACKET,    /* Type 1 NO OP */
 	};
