@@ -32,6 +32,7 @@
 #include <xspi.h>
 #include <xparameters.h>
 #include <xhwicap.h>
+#include "xuartlite_l.h"
 #define VERBOSE
 //#define DEBUG_ELF_LOADER
 
@@ -43,6 +44,9 @@
 #include "elf32.h"
 #include "eb-config.h"
 
+#define XUartLite_IsTransmitEmpty(BaseAddress) \
+	((XUartLite_GetStatusReg((BaseAddress)) & XUL_SR_TX_FIFO_EMPTY) == \
+		XUL_SR_TX_FIFO_EMPTY)
 
 static XSpi Spi;
 static u8 ReadBuffer[EFFECTIVE_READ_BUFFER_SIZE + SPI_VALID_DATA_OFFSET];
@@ -482,10 +486,13 @@ int main()
 	{
 #ifdef VERBOSE
 		print("Invalid ELF header");
+		while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
 #endif
 
-		WATCHDOG_TIMER_CFG(0x40400000);
-		ISSUE_IPROG(0x00000000);
+		//WATCHDOG_TIMER_CFG(0x40400000);
+		//ISSUE_IPROG(0x00000000);
+		WATCHDOG_TIMER_CFG(0);
+		ISSUE_IPROG(0);
 		return -1;
 	}
 

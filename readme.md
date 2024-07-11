@@ -6,6 +6,9 @@ golden      fsbl     elf
 8d3e40      76de40   1687d4     19MB    32MB
 ```
 
+# fsbl
+这里如果读取elf出错就跳回0地址, 目前出问题了，直接还是回启动fsbl
+
 # update镜像 tips
 write_cfgmem产生的镜像从0开始的空区域(gap)填充了FF，需要把 golden 区的gap去掉
 ```
