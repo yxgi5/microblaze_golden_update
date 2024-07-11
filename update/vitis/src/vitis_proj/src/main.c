@@ -107,24 +107,11 @@ int main()
 //#endif // __UARTLITE_FIFO_H__
 
     while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+
 #if 0
-    Status = isFallbacked();
-    bsp_printf("isFallbacked = %d\n\r", Status);
-    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
-    if (!Status)
-    {
-    	u32 RegVal;
-    	READ_WDT(&RegVal);
-    	if(RegVal==0)
-    	{
-    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
-    	}
-    	ISSUE_IPROG(0x00900000);
-    }
-#endif
-//    WATCHDOG_TIMER_CFG(0);
     WATCHDOG_TIMER_CFG(0x4000000F);
     ISSUE_IPROG(0);
+#endif
 
 #if defined(__SIL9136_H__)
     sil9136_config();
