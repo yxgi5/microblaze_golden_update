@@ -339,7 +339,7 @@ int main()
 	 * Disable caches
 	 */
 #if (XPAR_MICROBLAZE_USE_DCACHE == 1)
-	Xil_DCacheInvalidate()
+	Xil_DCacheInvalidate();
 	Xil_DCacheDisable();
 #endif
 #if (XPAR_MICROBLAZE_USE_ICACHE == 1)
@@ -352,6 +352,10 @@ int main()
 	usleep(100000);
 	print("\r\nSPI ELF Bootloader\r\n");
 #endif
+
+	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+	WATCHDOG_TIMER_CFG(0x4000000F);
+	ISSUE_IPROG(0);
 
 	/*
 	 * Initialize the SPI controller in polled mode
@@ -486,14 +490,12 @@ int main()
 	{
 #ifdef VERBOSE
 		print("Invalid ELF header");
-		while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
 #endif
 
-		//WATCHDOG_TIMER_CFG(0x40400000);
-		//ISSUE_IPROG(0x00000000);
-		WATCHDOG_TIMER_CFG(0);
+		while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+		WATCHDOG_TIMER_CFG(0x4000000F);
 		ISSUE_IPROG(0);
-		return -1;
+//		return -1;
 	}
 
 	/**
