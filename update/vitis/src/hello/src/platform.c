@@ -70,9 +70,11 @@ disable_caches()
 {
 #ifdef __MICROBLAZE__
 #ifdef XPAR_MICROBLAZE_USE_DCACHE
+	Xil_DCacheInvalidate();
     Xil_DCacheDisable();
 #endif
 #ifdef XPAR_MICROBLAZE_USE_ICACHE
+    Xil_ICacheInvalidate();
     Xil_ICacheDisable();
 #endif
 #endif
