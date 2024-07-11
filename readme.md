@@ -6,6 +6,11 @@ golden      fsbl     elf
 8d3e40      76de40   1687d4     19MB    32MB
 ```
 
+# 制作bit文件应该开启 32 位寻址模式, 寻址最大到 256 MB
+```
+set_property BITSTREAM.CONFIG.SPI_32BIT_ADDR Yes [current_design]
+```
+
 # fsbl
 这里如果读取elf出错就跳回0地址
 
