@@ -115,4 +115,4 @@ bash -c "source clean.sh -b && exit"
 function pause(){
     read -n 1
 }
-pause
+#pause

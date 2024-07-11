@@ -7,7 +7,7 @@ golden      fsbl     elf
 ```
 
 # fsbl
-这里如果读取elf出错就跳回0地址, 目前出问题了，直接还是回启动fsbl
+这里如果读取elf出错就跳回0地址
 
 # update镜像 tips
 write_cfgmem产生的镜像从0开始的空区域(gap)填充了FF，需要把 golden 区的gap去掉
@@ -83,4 +83,13 @@ StsCode = 0x00002503
 isFallbacked = 1
 
 ```
+
+# fsbl 问题修改
+
+由于flash大于16MB，所以进入了4BAddrMode，转跳之前要退出4BAddrMode，否则就不能跳回0地址
+
+
+
+
+
 
