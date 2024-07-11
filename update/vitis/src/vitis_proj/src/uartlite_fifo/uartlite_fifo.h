@@ -5,7 +5,7 @@
 
 #include "xuartlite.h"
 
-#define	UART0_FIFO_EN	0
+#define	UART0_FIFO_EN	1
 #define	UART1_FIFO_EN	0
 #define	UART2_FIFO_EN	0
 #define	UART3_FIFO_EN	0

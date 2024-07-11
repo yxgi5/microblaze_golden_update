@@ -15,9 +15,9 @@ FOR /F "delims=" %%g IN ('echo puts [pwd]^| xsct') do (SET TOPDIR=%%g)
 printf %TOPDIR%
 ::pause
 
-cd .\sdk_workspace\vitis_proj\_ide\bitstream
-::updatemem -meminfo system_wrapper.mmi -data ..\..\Debug\vitis_proj.elf -proc system_i\microblaze_0 -bit system_wrapper.bit -out download.bit -force
-call updatemem.bat -meminfo system_wrapper.mmi -data ..\..\Debug\vitis_proj.elf -proc system_i/processor_subsystem/microblaze_0 -bit system_wrapper.bit -out download.bit -force
+cd .\sdk_workspace\fsbl\_ide\bitstream
+::updatemem -meminfo system_wrapper.mmi -data ..\..\Debug\fsbl.elf -proc system_i/microblaze_0 -bit system_wrapper.bit -out download.bit -force
+call updatemem.bat -meminfo system_wrapper.mmi -data ..\..\Debug\fsbl.elf -proc system_i/processor_subsystem/microblaze_0 -bit system_wrapper.bit -out download.bit -force
 ::call:updatememfun
 echo %errorlevel%
 if exist ..\flash (
@@ -64,7 +64,8 @@ if exist output/ (
 :: pause
 mkdir output
 
-copy /b .\sdk_workspace\vitis_proj\_ide\flash\BOOT.bin .\output\update.bin
+copy /b .\sdk_workspace\vitis_proj\Debug\vitis_proj.elf .\output\app.bin
+copy /b .\sdk_workspace\fsbl\_ide\flash\BOOT.bin .\output\fsbl.bin
 :: copy /b .\sdk_workspace\vitis_proj\_ide\bitstream\download.bit .\output
 :: copy /b .\sdk_workspace\system_wrapper\export\system_wrapper\sw\system_wrapper\boot\fsbl.elf .\output
 :: copy /b .\sdk_workspace\vitis_proj\_ide\bootimage\BOOT.bin .\output\BOOT.bin
@@ -85,9 +86,11 @@ set PATH=D:\msys64\usr\bin;%PATH%
 :: printf --help
 
 :: bash -i -c "sleep 1 && du -b ./output/BOOT.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\BOOT.txt
-bash -i -c "sleep 1 && du -b ./output/update.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\update.txt
-::bash -i -c "sleep 1 && du -b ./output/fsbl.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\fsbl.txt
+bash -i -c "sleep 1 && du -b ./output/app.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\app.txt
+bash -i -c "sleep 1 && du -b ./output/fsbl.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\fsbl.txt
 
+copy /b .\sdk_workspace\fsbl\_ide\bitstream\download.bit .\output\download.bit
+vivado -mode batch -source write_cfgmem.tcl
 pause
 exit /B
 

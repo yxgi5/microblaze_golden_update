@@ -29,7 +29,7 @@ set hardware_path ./xsa
 #set project_name1 hello1
 #set project_name2 hello2
 set project_name vitis_proj
-#set bootloader_name fsbl
+set bootloader_name fsbl
 set domain_name ${os_name}_domain
 set platform_name system_wrapper
 #set xsa_name system_wrapper.xsa
@@ -117,9 +117,9 @@ domain active ${domain_name}
 #domain list
 #bsp -help
 #bsp config -append extra_compiler_flags "-O0"
-#bsp setlib -name xilisf
-#bsp config serial_flash_family 5
-#bsp regenerate
+bsp setlib -name xilisf
+bsp config serial_flash_family 5
+bsp regenerate
 
 #bsp config stdin psu_uart_1
 #bsp config stdout psu_uart_1
@@ -144,7 +144,7 @@ bsp config stdout processor_subsystem_axi_uartlite_0
 #bsp setlib -name xilffs
 #bsp config fs_interface 2
 ##bsp setlib -name lwip211 -ver 1.3
-#bsp setlib -name lwip211
+bsp setlib -name lwip211
 ##bsp listparams -lib lwip211
 ##bsp config mem_size 134217728
 ##bsp config memp_n_pbuf 4096
@@ -177,9 +177,9 @@ platform write
 
 
 
-#repo -set ./elf-bootloader-master
-#puts "app create -name ${bootloader_name} -platform ${platform_name} -domain ${domain_name} -template {SPI ELF Bootloader}"
-#app create -name ${bootloader_name} -platform ${platform_name} -domain ${domain_name} -template {SPI ELF Bootloader}
+repo -set ./elf-bootloader-master
+puts "app create -name ${bootloader_name} -platform ${platform_name} -domain ${domain_name} -template {SPI ELF Bootloader}"
+app create -name ${bootloader_name} -platform ${platform_name} -domain ${domain_name} -template {SPI ELF Bootloader}
 
 
 #puts "importe the bootloader src files"
@@ -258,8 +258,8 @@ platform generate
 #Build application project
 #sdk projects -build -type app -name ${project_name}_app
 if {($build_type == "app")} {
-    #puts "Build fsbl project"
-    #app build -name ${bootloader_name}
+    puts "Build fsbl project"
+    app build -name ${bootloader_name}
     puts "Build app project"
     #app build -name ${bootloader1_name}
     #app build -name ${bootloader2_name}
@@ -267,8 +267,8 @@ if {($build_type == "app")} {
     #app build -name ${project_name2}
     app build -name ${project_name}
 } else {
-    #puts "Build fsbl project"
-    #sysproj build -name ${bootloader_name}_system
+    puts "Build fsbl project"
+    sysproj build -name ${bootloader_name}_system
     puts "Build system project"
     #sysproj build -name ${bootloader1_name}_system
     #sysproj build -name ${bootloader2_name}_system

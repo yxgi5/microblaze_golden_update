@@ -10,14 +10,15 @@
 /*                                                                 */
 /*******************************************************************/
 
-_STACK_SIZE = DEFINED(_STACK_SIZE) ? _STACK_SIZE : 0x400;
-_HEAP_SIZE = DEFINED(_HEAP_SIZE) ? _HEAP_SIZE : 0x400;
+_STACK_SIZE = DEFINED(_STACK_SIZE) ? _STACK_SIZE : 0xA000;
+_HEAP_SIZE = DEFINED(_HEAP_SIZE) ? _HEAP_SIZE : 0xA000;
 
 /* Define Memories in the system */
 
 MEMORY
 {
    processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem : ORIGIN = 0x50, LENGTH = 0xFFFB0
+   memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK : ORIGIN = 0x80000000, LENGTH = 0x80000000
 }
 
 /* Specify the default entry point to the program */
@@ -48,19 +49,19 @@ SECTIONS
    *(.text)
    *(.text.*)
    *(.gnu.linkonce.t.*)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .note.gnu.build-id : {
    KEEP (*(.note.gnu.build-id))
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .init : {
    KEEP (*(.init))
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .fini : {
    KEEP (*(.fini))
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .ctors : {
    __CTOR_LIST__ = .;
@@ -71,7 +72,7 @@ SECTIONS
    KEEP (*(.ctors))
    __CTOR_END__ = .;
    ___CTORS_END___ = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .dtors : {
    __DTOR_LIST__ = .;
@@ -82,7 +83,7 @@ SECTIONS
    KEEP (*(.dtors))
    PROVIDE(__DTOR_END__ = .);
    PROVIDE(___DTORS_END___ = .);
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .rodata : {
    __rodata_start = .;
@@ -90,7 +91,7 @@ SECTIONS
    *(.rodata.*)
    *(.gnu.linkonce.r.*)
    __rodata_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .sdata2 : {
    . = ALIGN(8);
@@ -100,7 +101,7 @@ SECTIONS
    *(.gnu.linkonce.s2.*)
    . = ALIGN(8);
    __sdata2_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .sbss2 : {
    __sbss2_start = .;
@@ -108,7 +109,7 @@ SECTIONS
    *(.sbss2.*)
    *(.gnu.linkonce.sb2.*)
    __sbss2_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .data : {
    . = ALIGN(4);
@@ -117,31 +118,31 @@ SECTIONS
    *(.data.*)
    *(.gnu.linkonce.d.*)
    __data_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .got : {
    *(.got)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .got1 : {
    *(.got1)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .got2 : {
    *(.got2)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .eh_frame : {
    *(.eh_frame)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .jcr : {
    *(.jcr)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .gcc_except_table : {
    *(.gcc_except_table)
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .sdata : {
    . = ALIGN(8);
@@ -150,7 +151,7 @@ SECTIONS
    *(.sdata.*)
    *(.gnu.linkonce.s.*)
    __sdata_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .sbss (NOLOAD) : {
    . = ALIGN(4);
@@ -160,7 +161,7 @@ SECTIONS
    *(.gnu.linkonce.sb.*)
    . = ALIGN(8);
    __sbss_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .tdata : {
    __tdata_start = .;
@@ -168,7 +169,7 @@ SECTIONS
    *(.tdata.*)
    *(.gnu.linkonce.td.*)
    __tdata_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .tbss : {
    __tbss_start = .;
@@ -176,7 +177,7 @@ SECTIONS
    *(.tbss.*)
    *(.gnu.linkonce.tb.*)
    __tbss_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .bss (NOLOAD) : {
    . = ALIGN(4);
@@ -187,7 +188,7 @@ SECTIONS
    *(COMMON)
    . = ALIGN(4);
    __bss_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 _SDA_BASE_ = __sdata_start + ((__sbss_end - __sdata_start) / 2 );
 
@@ -201,7 +202,7 @@ _SDA2_BASE_ = __sdata2_start + ((__sbss2_end - __sdata2_start) / 2 );
    _heap_start = .;
    . += _HEAP_SIZE;
    _heap_end = .;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 .stack (NOLOAD) : {
    _stack_end = .;
@@ -209,7 +210,7 @@ _SDA2_BASE_ = __sdata2_start + ((__sbss2_end - __sdata2_start) / 2 );
    . = ALIGN(8);
    _stack = .;
    __stack = _stack;
-} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
+} > memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
 
 _end = .;
 }
