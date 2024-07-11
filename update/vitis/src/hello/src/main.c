@@ -257,7 +257,7 @@ int ISSUE_IPROG(u32 iprog_address)
 
 int main()
 {
-    init_platform();
+	disable_caches();
 
     xil_printf("\r\n\r\n***************************\n\r");
     xil_printf("this is update image\n\r");
