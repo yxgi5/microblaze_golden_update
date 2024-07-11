@@ -18,3 +18,41 @@ dd if=BOOT.bin bs=1 skip=9437184 of=output.bin
 
 # 后续改进
 需要做命令单独升级golden区，eeprom要记录update区起始地址，flash型号容量也要记录
+
+# 简化分支的输出
+启动时候启动 golden 镜像，没有 fallback， 就启动 update 镜像
+update 镜像触发跳转，成功再次启动 golden 镜像
+```
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000001
+isFallbacked = 0
+
+
+***************************
+this is update image
+
+Jul 11 2024, UTC 05:37:51
+hardware ver = 0x00000003
+software ver = 0x24071113
+***************************
+
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000D03
+isFallbacked = 1
+
+```
+
