@@ -7,7 +7,7 @@ golden      fsbl     elf
 ```
 
 # fsbl
-这里如果读取elf出错就跳回0地址, 目前出问题了，直接还是回启动fsbl
+这里如果读取elf出错就跳回0地址
 
 # update镜像 tips
 write_cfgmem产生的镜像从0开始的空区域(gap)填充了FF，需要把 golden 区的gap去掉
@@ -18,3 +18,105 @@ dd if=BOOT.bin bs=1 skip=9437184 of=output.bin
 
 # 后续改进
 需要做命令单独升级golden区，eeprom要记录update区起始地址，flash型号容量也要记录
+
+# 简化分支的输出
+启动时候启动 golden 镜像，没有 fallback 状态， 就启动 update 镜像
+
+update 镜像主动触发跳转，成功再次启动 golden 镜像
+
+update 镜像跳转之前给一个很小的timer值，这样跳回 golden 镜像之后才能个 fallback 状态
+```
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000001
+isFallbacked = 0
+
+
+***************************
+this is update image
+
+Jul 11 2024, UTC 05:37:51
+hardware ver = 0x00000003
+software ver = 0x24071113
+***************************
+
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000D03
+isFallbacked = 1
+
+```
+
+如果用二进制编辑器比如uex编辑update镜像，修改一些数值，能触发crc错误，打印信息如下
+```
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000001
+isFallbacked = 0
+
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00002503
+isFallbacked = 1
+
+```
+
+# fsbl 问题修改
+
+由于flash大于16MB，所以进入了4BAddrMode，转跳之前要退出4BAddrMode，否则就不能跳回0地址
+
+打印符合预期
+```
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000001
+isFallbacked = 0
+
+SPI ELF Bootloader
+Copying ELF image from SPI flash @ 0x01100000 to RAM
+ sizeof(hdr) = 00000034
+Invalid ELF header
+
+***************************
+this is golden image
+
+Jul 11 2024, UTC 04:48:37
+hardware ver = 0x00000003
+software ver = 0x24071112
+***************************
+StsCode = 0x00000D03
+isFallbacked = 1
+
+```
+
+
+
+

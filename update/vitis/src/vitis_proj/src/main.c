@@ -81,7 +81,7 @@ int main()
 
 
     bsp_printf("\r\n\r\n***************************\n\r");
-    bsp_printf("Test common API.\n\r");
+    bsp_printf("this is update image\n\r");
     bsp_printf("\r\n%s, UTC %s\r\n",__DATE__,__TIME__);
 #if defined (XPAR_AXI_LITE_REG_NUM_INSTANCES) && (XPAR_AXI_LITE_REG_0_DEVICE_ID == 0)
 	__HW_VER__ = AXI_LITE_REG_mReadReg(XPAR_PROCESSOR_SUBSYSTEM_AXI_LITE_REG_0_S00_AXI_BASEADDR, AXI_LITE_REG_S00_AXI_SLV_REG0_OFFSET);
@@ -98,14 +98,33 @@ int main()
     bsp_printf("***************************\n\r");
 #endif // __SW_VER__ || SW_VER_BY_COMPILE_TIME
 
-#if defined (__UARTLITE_FIFO_H__)
-    Uart0VarInit();
-    Uart0_Init();
-#if defined (MODBUS_RTU_SLAVE)
-    MODS_VarInit();
-#endif // MODBUS_RTU_SLAVE
-#endif // __UARTLITE_FIFO_H__
+//#if defined (__UARTLITE_FIFO_H__)
+//    Uart0VarInit();
+//    Uart0_Init();
+//#if defined (MODBUS_RTU_SLAVE)
+//    MODS_VarInit();
+//#endif // MODBUS_RTU_SLAVE
+//#endif // __UARTLITE_FIFO_H__
 
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+#if 0
+    Status = isFallbacked();
+    bsp_printf("isFallbacked = %d\n\r", Status);
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    if (!Status)
+    {
+    	u32 RegVal;
+    	READ_WDT(&RegVal);
+    	if(RegVal==0)
+    	{
+    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
+    	}
+    	ISSUE_IPROG(0x00900000);
+    }
+#endif
+//    WATCHDOG_TIMER_CFG(0);
+    WATCHDOG_TIMER_CFG(0x4000000F);
+    ISSUE_IPROG(0);
 
 #if defined(__SIL9136_H__)
     sil9136_config();
@@ -222,7 +241,8 @@ int main()
 #if	defined (MODBUS_RTU_SLAVE)
     	MODS_Poll();
 #endif
-
+//    	isFallbacked();
+//    	usleep(1000000);
 //    	bsp_printf("pi=%f\n\r",3.1415);
 //    	ret32 = xgpio_i2c_reg16_read(I2C_NO_0, 0x80>>1, 0x0000, &ret8, STRETCH_ON);
     }

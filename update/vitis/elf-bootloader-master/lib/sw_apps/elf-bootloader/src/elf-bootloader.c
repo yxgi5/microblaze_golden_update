@@ -63,11 +63,18 @@ void _hw_exception_handler() {}
 #endif
 
 #if !defined (QFLASH_LE_16MB)
-void FlashEnterExit4BAddMode(XSpi *QspiPtr)
+void FlashEnterExit4BAddMode(XSpi *QspiPtr, unsigned int Enable)
 {
 	u8 WriteDisableCmd = { WRITE_DISABLE_CMD };
 	u8 WriteEnableCmd = { WRITE_ENABLE_CMD };
 	u8 Cmd = { ENTER_4B_ADDR_MODE };
+
+	if(Enable) {
+		Cmd = ENTER_4B_ADDR_MODE;
+	} else {
+		Cmd = EXIT_4B_ADDR_MODE;
+	}
+
 	XSpi_Transfer(QspiPtr, &WriteEnableCmd, NULL, sizeof(WriteEnableCmd));
 	XSpi_Transfer(QspiPtr, &Cmd, NULL, sizeof(Cmd));
 	XSpi_Transfer(QspiPtr, &WriteDisableCmd, NULL, sizeof(WriteDisableCmd));
@@ -91,8 +98,9 @@ int spi_flash_read(XSpi *InstancePtr, u32 FlashAddress, u8 *RecvBuffer, unsigned
 	RecvBuffer[3] = (FlashAddress >> 8) & 0xFF;
 	RecvBuffer[4] = FlashAddress & 0xFF;
 #endif // 	
+
 #if defined (QFLASH_LE_16MB)
-		FlashEnterExit4BAddMode(&Spi);
+		FlashEnterExit4BAddMode(&Spi, 0);
 #endif // #if defined (QFLASH_LE_16MB)
 
 	return XSpi_Transfer(InstancePtr, RecvBuffer, RecvBuffer, ByteCount + SPI_VALID_DATA_OFFSET);
@@ -339,7 +347,7 @@ int main()
 	 * Disable caches
 	 */
 #if (XPAR_MICROBLAZE_USE_DCACHE == 1)
-	Xil_DCacheInvalidate()
+	Xil_DCacheInvalidate();
 	Xil_DCacheDisable();
 #endif
 #if (XPAR_MICROBLAZE_USE_ICACHE == 1)
@@ -352,6 +360,11 @@ int main()
 	usleep(100000);
 	print("\r\nSPI ELF Bootloader\r\n");
 #endif
+
+	// OK
+//	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+//	WATCHDOG_TIMER_CFG(0x4000000F);
+//	ISSUE_IPROG(0);
 
 	/*
 	 * Initialize the SPI controller in polled mode
@@ -419,6 +432,11 @@ int main()
 		}
 	}
 
+	// OK
+//	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+//	WATCHDOG_TIMER_CFG(0x4000000F);
+//	ISSUE_IPROG(0);
+
 	XSpi_Start(&Spi);
 	XSpi_IntrGlobalDisable(&Spi);
 
@@ -428,8 +446,13 @@ int main()
 	print(" to RAM\r\n");
 #endif
 
+	// OK
+//	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+//	WATCHDOG_TIMER_CFG(0x4000000F);
+//	ISSUE_IPROG(0);
+
 #if !defined (QFLASH_LE_16MB)
-    FlashEnterExit4BAddMode(&Spi);
+    FlashEnterExit4BAddMode(&Spi, 1);
 #endif // #if !defined (QFLASH_LE_16MB)
 
 	usleep(100*1000);
@@ -439,6 +462,11 @@ int main()
 	print(" sizeof(hdr) = ");
 	putnum(sizeof(hdr));
 	print("\r\n");
+
+	// NG
+//	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+//	WATCHDOG_TIMER_CFG(0x4000000F);
+//	ISSUE_IPROG(0);
 
 	do
 	{
@@ -486,14 +514,18 @@ int main()
 	{
 #ifdef VERBOSE
 		print("Invalid ELF header");
-		while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
 #endif
 
-		//WATCHDOG_TIMER_CFG(0x40400000);
-		//ISSUE_IPROG(0x00000000);
-		WATCHDOG_TIMER_CFG(0);
+#if !defined (QFLASH_LE_16MB)
+		FlashEnterExit4BAddMode(&Spi, 0);
+#endif // #if !defined (QFLASH_LE_16MB)
+#ifdef VERBOSE
+		while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+#endif // defined VERBOSE
+
+		WATCHDOG_TIMER_CFG(0x4000000F);
 		ISSUE_IPROG(0);
-		return -1;
+//		return -1;
 	}
 
 	/**

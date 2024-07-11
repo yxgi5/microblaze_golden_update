@@ -117,9 +117,9 @@ domain active ${domain_name}
 #domain list
 #bsp -help
 #bsp config -append extra_compiler_flags "-O0"
-bsp setlib -name xilisf
-bsp config serial_flash_family 5
-bsp regenerate
+#bsp setlib -name xilisf
+#bsp config serial_flash_family 5
+#bsp regenerate
 
 #bsp config stdin psu_uart_1
 #bsp config stdout psu_uart_1
