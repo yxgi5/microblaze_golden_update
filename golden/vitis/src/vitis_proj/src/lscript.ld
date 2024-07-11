@@ -10,15 +10,14 @@
 /*                                                                 */
 /*******************************************************************/
 
-_STACK_SIZE = DEFINED(_STACK_SIZE) ? _STACK_SIZE : 0xA000;
-_HEAP_SIZE = DEFINED(_HEAP_SIZE) ? _HEAP_SIZE : 0xA000;
+_STACK_SIZE = DEFINED(_STACK_SIZE) ? _STACK_SIZE : 0x400;
+_HEAP_SIZE = DEFINED(_HEAP_SIZE) ? _HEAP_SIZE : 0x400;
 
 /* Define Memories in the system */
 
 MEMORY
 {
    processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem : ORIGIN = 0x50, LENGTH = 0xFFFB0
-   clock_and_memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK : ORIGIN = 0x80000000, LENGTH = 0x80000000
 }
 
 /* Specify the default entry point to the program */
@@ -188,7 +187,7 @@ SECTIONS
    *(COMMON)
    . = ALIGN(4);
    __bss_end = .;
-} > clock_and_memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
+} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
 
 _SDA_BASE_ = __sdata_start + ((__sbss_end - __sdata_start) / 2 );
 
@@ -202,7 +201,7 @@ _SDA2_BASE_ = __sdata2_start + ((__sbss2_end - __sdata2_start) / 2 );
    _heap_start = .;
    . += _HEAP_SIZE;
    _heap_end = .;
-} > clock_and_memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
+} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
 
 .stack (NOLOAD) : {
    _stack_end = .;
@@ -210,7 +209,7 @@ _SDA2_BASE_ = __sdata2_start + ((__sbss2_end - __sdata2_start) / 2 );
    . = ALIGN(8);
    _stack = .;
    __stack = _stack;
-} > clock_and_memory_subsystem_ddr4_0_C0_DDR4_ADDRESS_BLOCK
+} > processor_subsystem_microblaze_0_local_memory_ilmb_bram_if_cntlr_Mem_processor_subsystem_microblaze_0_local_memory_dlmb_bram_if_cntlr_Mem
 
 _end = .;
 }

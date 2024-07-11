@@ -69,7 +69,7 @@ then
 fi
 
 echo -e "\n"
-echo -e "\033[42;31m cp BOOT.bin and calc size done!!! Press any key to exit \033[0m"
+echo -e "\033[42;31m cp golden.bin and calc size done!!! Press any key to exit \033[0m"
 
 # function pause(){
 # #	read -p "$*"

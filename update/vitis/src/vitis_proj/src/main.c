@@ -57,6 +57,23 @@ int main()
 {
 	int Status ;
 
+#if 0
+    Status = isFallbacked();
+    bsp_printf("isFallbacked = %d\n\r", Status);
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    if (!Status)
+    {
+    	u32 RegVal;
+    	READ_WDT(&RegVal);
+    	if(RegVal==0)
+    	{
+    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
+    	}
+    	ISSUE_IPROG(0x00900000);
+    }
+#endif
+    bsp_printf("this is update image\n\r");
+
     init_platform(); // include interrupts setup
 
 #if defined(XPAR_XGPIO_I2C_0_AXI_GPIO_0_DEVICE_ID)
@@ -98,14 +115,13 @@ int main()
     bsp_printf("***************************\n\r");
 #endif // __SW_VER__ || SW_VER_BY_COMPILE_TIME
 
-#if defined (__UARTLITE_FIFO_H__)
-    Uart0VarInit();
-    Uart0_Init();
-#if defined (MODBUS_RTU_SLAVE)
-    MODS_VarInit();
-#endif // MODBUS_RTU_SLAVE
-#endif // __UARTLITE_FIFO_H__
-
+//#if defined (__UARTLITE_FIFO_H__)
+//    Uart0VarInit();
+//    Uart0_Init();
+//#if defined (MODBUS_RTU_SLAVE)
+//    MODS_VarInit();
+//#endif // MODBUS_RTU_SLAVE
+//#endif // __UARTLITE_FIFO_H__
 
 #if defined(__SIL9136_H__)
     sil9136_config();
@@ -222,7 +238,8 @@ int main()
 #if	defined (MODBUS_RTU_SLAVE)
     	MODS_Poll();
 #endif
-
+//    	isFallbacked();
+//    	usleep(1000000);
 //    	bsp_printf("pi=%f\n\r",3.1415);
 //    	ret32 = xgpio_i2c_reg16_read(I2C_NO_0, 0x80>>1, 0x0000, &ret8, STRETCH_ON);
     }

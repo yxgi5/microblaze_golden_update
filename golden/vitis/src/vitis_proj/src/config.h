@@ -26,7 +26,7 @@ bsp regenerate
 /*
  * software version by compile time
  */
-//#define SW_VER_BY_COMPILE_TIME
+#define SW_VER_BY_COMPILE_TIME
 
 
 /*
@@ -81,10 +81,10 @@ bsp config n_tx_descriptors 512
 
 // if you want to use follow liwp related module at the same time, keep a single `server_netif` definition
 // in linker bss locate in ddr
-#define UDP_COMMAND_SRV
-#define TCP_COMMAND_SRV
-#define UDP_UPDATE
-#define TCP_UPDATE
+//#define UDP_COMMAND_SRV
+//#define TCP_COMMAND_SRV
+//#define UDP_UPDATE
+//#define TCP_UPDATE
 
 
 //#define USING_EEPROM

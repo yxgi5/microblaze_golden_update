@@ -5,8 +5,8 @@ source setenv.sh
 
 top=$PWD
 
-cd ./sdk_workspace/fsbl/_ide/bitstream
-updatemem -meminfo system_wrapper.mmi -data ../../Debug/fsbl.elf -proc system_i/processor_subsystem/microblaze_0 -bit system_wrapper.bit -out download.bit -force
+cd ./sdk_workspace/vitis_proj/_ide/bitstream
+updatemem -meminfo system_wrapper.mmi -data ../../Debug/vitis_proj.elf -proc system_i/processor_subsystem/microblaze_0 -bit system_wrapper.bit -out download.bit -force
 mkdir -p ../flash
 
 case "$OSTYPE" in
@@ -14,13 +14,13 @@ linux*)
 	echo -e "the_ROM_image:\n{\n$PWD/download.bit\n}\n" > ../flash/bootimage.bif
     ;;
 msys*)
-	BITFILE="`cygpath -w ${top}/sdk_workspace/fsbl/_ide/bitstream/download.bit`"
+	BITFILE="`cygpath -w ${top}/sdk_workspace/vitis_proj/_ide/bitstream/download.bit`"
 	(echo "the_ROM_image:" && \
     echo "{" && echo " ${BITFILE}" && \
     echo "}" && echo "") > ../flash/bootimage.bif
     ;;
 cygwin*) 
-	BITFILE="`cygpath -w ${top}/sdk_workspace/fsbl/_ide/bitstream/download.bit`"
+	BITFILE="`cygpath -w ${top}/sdk_workspace/vitis_proj/_ide/bitstream/download.bit`"
 	(echo "the_ROM_image:" && \
     echo "{" && echo " ${BITFILE}" && \
     echo "}" && echo "") > ../flash/bootimage.bif
@@ -52,7 +52,7 @@ rm -rf output/*
 echo -e "\n"
 echo -e "\033[42;31m clear output done!!! \033[0m"
 
-cp ./sdk_workspace/vitis_proj/Debug/vitis_proj.elf ./output/app.bin
+cp ./sdk_workspace/vitis_proj/_ide/flash/BOOT.bin ./output/update.bin
 if [ $? != 0 ]
 then
     echo -e "\n"
@@ -60,7 +60,7 @@ then
     exit 1
 fi
 
-du -b ./output/app.bin | awk '{print substr($1,$2)}' | xargs -I {} printf "%x\n" {} > ./output/app.txt
+du -b ./output/update.bin | awk '{print substr($1,$2)}' | xargs -I {} printf "%x\n" {} > ./output/update.txt
 if [ $? != 0 ]
 then
     echo -e "\n"
@@ -68,41 +68,8 @@ then
     exit 1
 fi
 
-cp ./sdk_workspace/fsbl/_ide/flash/BOOT.bin ./output/fsbl.bin
-if [ $? != 0 ]
-then
-    echo -e "\n"
-    echo -e "\033[41;36m fsbl.bin fail!!! Press any key to exit \033[0m"
-    exit 1
-else
-    echo -e "\n"
-    echo -e "\033[42;31m cp fsbl.bin done!!! Press any key to exit \033[0m"
-fi
-
-du -b ./output/fsbl.bin | awk '{print substr($1,$2)}' | xargs -I {} printf "%x\n" {} > ./output/fsbl.txt
-if [ $? != 0 ]
-then
-    echo -e "\n"
-    echo -e "\033[41;36m calc size fail!!! Press any key to exit \033[0m"
-    exit 1
-fi
-
-# BOOT.bin for remote update
-cp ./sdk_workspace/fsbl/_ide/bitstream/download.bit ./output/
-vivado -mode batch -source write_cfgmem.tcl
-if [ $? != 0 ]
-then
-    echo -e "\n"
-    echo -e "\033[41;36m Generate BOOT.bin fail!!! Press any key to exit \033[0m"
-    exit 1
-else
-    echo -e "\n"
-    echo -e "\033[42;31m Generate BOOT.bin done!!! Press any key to exit \033[0m"
-fi
-
-dd if=./output/BOOT.bin bs=1 skip=9437184 of=./output/output.bin
-
-bash -c "source clean.sh -b && exit"
+echo -e "\n"
+echo -e "\033[42;31m cp update.bin and calc size done!!! Press any key to exit \033[0m"
 
 # function pause(){
 # #	read -p "$*"

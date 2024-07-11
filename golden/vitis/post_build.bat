@@ -85,7 +85,7 @@ set PATH=D:\msys64\usr\bin;%PATH%
 :: printf --help
 
 :: bash -i -c "sleep 1 && du -b ./output/BOOT.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\BOOT.txt
-bash -i -c "sleep 1 && du -b ./output/app.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\app.txt
+bash -i -c "sleep 1 && du -b ./output/golden.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\golden.txt
 ::bash -i -c "sleep 1 && du -b ./output/fsbl.bin | awk '{print substr($1,$2)}' | xargs -I {} printf %%x {} " > .\output\fsbl.txt
 
 pause
