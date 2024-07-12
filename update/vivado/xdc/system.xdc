@@ -1,11 +1,25 @@
 set_property CFGBVS VCCO [current_design]
+#set_property CFGBVS GND [current_design]
+
 set_property CONFIG_VOLTAGE 3.3 [current_design]
+#set_property CONFIG_VOLTAGE 2.5 [current_design]
+#set_property CONFIG_VOLTAGE 1.8 [current_design]
+
+set_property BITSTREAM.CONFIG.UNUSEDPIN Pullnone [current_design]
+#set_property BITSTREAM.CONFIG.UNUSEDPIN Pulldown [current_design]
+#set_property BITSTREAM.CONFIG.UNUSEDPIN Pullup [current_design]
+
 set_property BITSTREAM.GENERAL.COMPRESS true [current_design]
+
+set_property CONFIG_MODE SPIx4 [current_design]
 set_property BITSTREAM.CONFIG.CONFIGRATE 50 [current_design]
 set_property BITSTREAM.CONFIG.SPI_BUSWIDTH 4 [current_design]
-set_property BITSTREAM.CONFIG.SPI_FALL_EDGE Yes [current_design]
+set_property BITSTREAM.CONFIG.SPI_FALL_EDGE YES [current_design]
+set_property BITSTREAM.CONFIG.SPI_32BIT_ADDR YES [current_design]
+#set_property BITSTREAM.CONFIG.TIMER_CFG 32'h01FFFFFF [current_design]
+#set_property BITSTREAM.CONFIG.TIMER_CFG 0x01FFFFFF [current_design]
 set_property BITSTREAM.CONFIG.CONFIGFALLBACK ENABLE [current_design]
-set_property CONFIG_MODE SPIx4 [current_design]
+
 
 create_clock -period 5.000 [get_ports sys_clk_p]
 set_property -dict {PACKAGE_PIN AK17 IOSTANDARD DIFF_SSTL12} [get_ports sys_clk_p]

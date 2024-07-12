@@ -49,7 +49,7 @@
 /*
  * Base address of the ELF image in the SPI flash
  */
-#define ELF_IMAGE_BASEADDR		0x1100000
+#define ELF_IMAGE_BASEADDR		0x1200000
 
 /*
  * Maximum number of bytes to read from flash in one go.

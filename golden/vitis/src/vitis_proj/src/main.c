@@ -57,6 +57,20 @@ int main()
 {
 	int Status ;
 
+    Status = isFallbacked();
+    bsp_printf("isFallbacked = %d\n\r", Status);
+    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    if (!Status)
+    {
+    	u32 RegVal;
+    	READ_WDT(&RegVal);
+    	if(RegVal==0)
+    	{
+    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
+    	}
+    	ISSUE_IPROG(0x00900000);
+    }
+
     init_platform(); // include interrupts setup
 
 #if defined(XPAR_XGPIO_I2C_0_AXI_GPIO_0_DEVICE_ID)
@@ -105,21 +119,6 @@ int main()
 //    MODS_VarInit();
 //#endif // MODBUS_RTU_SLAVE
 //#endif // __UARTLITE_FIFO_H__
-
-
-    Status = isFallbacked();
-    bsp_printf("isFallbacked = %d\n\r", Status);
-    while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
-    if (!Status)
-    {
-    	u32 RegVal;
-    	READ_WDT(&RegVal);
-    	if(RegVal==0)
-    	{
-    		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
-    	}
-    	ISSUE_IPROG(0x00900000);
-    }
 
 #if defined(__SIL9136_H__)
     sil9136_config();

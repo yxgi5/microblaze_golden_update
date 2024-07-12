@@ -2,14 +2,15 @@
 fsbl+elf=update镜像
 ```
 golden      fsbl     elf
-0-8fffff  | 900000 | 1100000    
-8d3e40      76de40   1687d4     19MB    32MB
+0-8fffff  | 900000 | 1200000
+8d58a0      80a580   15ee78     32MB
 ```
 
 # flash容量如果大于16MB，制作bit文件应该开启 32 位寻址模式, 寻址最大到 256 MB
 ```
 set_property BITSTREAM.CONFIG.SPI_32BIT_ADDR Yes [current_design]
 ```
+其他约束参考ug908
 
 # fsbl
 这里如果读取elf出错就跳回0地址
