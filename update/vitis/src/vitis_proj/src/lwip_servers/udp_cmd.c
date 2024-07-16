@@ -23,8 +23,8 @@ static uint8_t checksum(uint8_t * ptr, int16_t cnt)
 }
 
 
-uint8_t receivebuf[3000] = {0};
-uint8_t send_buf[3000] = {0};
+uint8_t receivebuf[1500] = {0};
+uint8_t send_buf[1500] = {0};
 //void * receivebuf;
 //void * send_buf;
 int receivelen = 0;
@@ -92,6 +92,10 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		memcpy(&msg_addr,receivebuf+5,4);
 		memcpy(&mem_len,receivebuf+9,4);
 		sendlen=receivelen+mem_len*4;
+		if(sendlen > ARRAY_SIZE(send_buf))
+		{
+			return;
+		}
 //		send_buf = mem_malloc(receivelen);
 //		memset(send_buf, 0, sizeof(send_buf));
 		memcpy(send_buf,receivebuf,receivelen);
@@ -106,7 +110,15 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		memcpy(&msg_addr,receivebuf+5,4);
 		memcpy(&mem_len,receivebuf+9,4);
 		memcpy((void*)msg_addr,receivebuf+13,mem_len*4);
+		if(mem_len*4 + 14 > ARRAY_SIZE(send_buf))
+		{
+			return;
+		}
 		sendlen=receivelen-mem_len*4;
+		if(sendlen < 14)
+		{
+			return;
+		}
 //		send_buf = mem_malloc(receivelen);
 //		memset(send_buf, 0, sizeof(send_buf));
 		memcpy(send_buf,receivebuf,sendlen);
@@ -115,7 +127,7 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		send_buf[sendlen-1] = checksum(send_buf,sendlen-1);
 		memcpy(send_buf,&sendlen,2);
 	}
-#if 0
+
     if(msg_cmd == 0x20)
 	{
 		uint8_t addr;
@@ -325,8 +337,34 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 			memcpy(send_buf,&sendlen,2);
 		}
     }
-#endif
 
+
+#if 0
+//    int cnt = sendlen / ARRAY_SIZE(send_buf) + 1;
+	int cnt = sendlen / 1500 + 1;
+	void * send_buf_p = send_buf;
+	for (int i = 0; i < cnt; i++)
+	{
+		if(sendlen > ARRAY_SIZE(send_buf))
+		{
+			pq = pbuf_alloc(PBUF_TRANSPORT, 1500, PBUF_RAM);
+			pbuf_take(pq, send_buf_p, 1500);
+			sendlen = sendlen - 1500;
+			send_buf_p = send_buf_p + 1500;
+		}
+		else
+		{
+			pq = pbuf_alloc(PBUF_TRANSPORT, sendlen, PBUF_RAM);
+			pbuf_take(pq, send_buf,sendlen);
+			sendlen = 0;
+			send_buf_p = NULL;
+		}
+		udp_connect(upcb, addr, port);
+		udp_send(upcb,pq);
+		udp_disconnect(upcb);
+		pbuf_free(pq);
+	}
+#endif
 
 //    pq = pbuf_alloc(PBUF_TRANSPORT,sendlen,PBUF_POOL);
 //	pbuf_take(pq,(char*)send_buf,sendlen);
