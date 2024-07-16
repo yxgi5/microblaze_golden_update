@@ -38,12 +38,13 @@ def main():
     #     print("ng")
     # del m3
 
-    cnt = 252
-    cnt = 270
-    cnt = 375 # MTU=1500 maximum size of the Ethernet frame’s payload. Payload better less than 1472 or 1480
-    cnt = 400
-    cnt = 500
-    cnt = 700
+    # cnt = 252
+    # cnt = 270
+    cnt = 370
+    # cnt = 375 # MTU=1500 maximum size of the Ethernet frame’s payload. Payload better less than 1472 or 1480
+    # cnt = 400
+    # cnt = 500
+    # cnt = 700
 
     m4=memory_ops.memory_ops(ut)
     # If packet fragmentation is allowed, a packet can be up to 65,535 bytes. It would just be split into multiple frames and sent

@@ -196,6 +196,9 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
 
     def read_bulk(self, reg_addr, cnt):
+        if (cnt>370):
+            raise Exception("cnt should not bigger than 370")
+
         msg = self.read_bulk_prepare(reg_addr, cnt)
         try:
             self.ut.udp_send(msg)
@@ -260,6 +263,9 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
         
     def write_bulk(self, reg_addr, send_data):
+        if len(send_data) > 370 :
+            raise Exception("len of send_data should not bigger than 370")
+
         msg = self.write_bulk_prepare(reg_addr, send_data)
         try:
             self.ut.udp_send(msg)
