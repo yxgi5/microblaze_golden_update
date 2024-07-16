@@ -196,8 +196,8 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
 
     def read_bulk(self, reg_addr, cnt):
-        if (cnt>370):
-            raise Exception("cnt should not bigger than 370")
+        if (cnt>358):
+            raise Exception("cnt should not bigger than 358")
 
         msg = self.read_bulk_prepare(reg_addr, cnt)
         try:
@@ -213,7 +213,9 @@ class memory_ops():
         recv_msg=self.recv_msg_prepare(self.ut.recv_msg)
         if recv_msg[2:13] != msg[2:13]:
             raise Exception("Recv ack err")
-            
+        
+        # print(cnt*4)
+        # print(len(recv_msg))
         result = struct.unpack('I'*cnt, recv_msg[13:13+cnt*4])
         
         return result
@@ -263,8 +265,8 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
         
     def write_bulk(self, reg_addr, send_data):
-        if len(send_data) > 370 :
-            raise Exception("len of send_data should not bigger than 370")
+        if len(send_data) > 358 :
+            raise Exception("len of send_data should not bigger than 358")
 
         msg = self.write_bulk_prepare(reg_addr, send_data)
         try:
