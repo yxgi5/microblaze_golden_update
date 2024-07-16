@@ -135,11 +135,18 @@ static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf 
 	{
 		memcpy(&msg_addr,receivebuf1+5,4);
 		memcpy(&mem_len,receivebuf1+9,4);
+		sendlen1=receivelen1+mem_len*4;
+		if(sendlen1 > (1446))
+		{
+			tcp_server_close(tpcb);
+			bsp_printf("tcp connection closed\r\n");
+			return ERR_OK;
+		}
 		memcpy(send_buf1,receivebuf1,receivelen1);
 		memcpy(send_buf1+receivelen1-1,(void*)msg_addr,mem_len*4);
-		sendlen1=receivelen1+mem_len*4;
 		memcpy(send_buf1,&sendlen1,2);
-		send_buf1[sendlen1-1] = checksum(send_buf1,sendlen1-1); // �����checksum���ȫ��
+		send_buf1[sendlen1-1] = checksum(send_buf1,sendlen1-1);
+		NOP();
 	}
     if(msg_cmd==0x13)	// write mem bulk
 	{
@@ -147,6 +154,12 @@ static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf 
 		memcpy(&mem_len,receivebuf1+9,4);
 		memcpy((void*)msg_addr,receivebuf1+13,mem_len*4);
 		sendlen1=receivelen1-mem_len*4;
+		if((sendlen1 < (14)) || (mem_len*4 + 14 > 1446))
+		{
+			tcp_server_close(tpcb);
+			bsp_printf("tcp connection closed\r\n");
+			return ERR_OK;
+		}
 		memcpy(send_buf1,receivebuf1,sendlen1);
 //		memcpy(send_buf,&sendlen,2);
 		send_buf1[sendlen1-1] = checksum(send_buf1,sendlen1-1); // �����checksum���ȫ��
@@ -362,8 +375,6 @@ static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf 
 		}
     }
 
-	/* echo back the payload */
-	/* in this case, we assume that the payload is < TCP_SND_BUF */
 	if (tcp_sndbuf(tpcb) > p->len) {
 		err = tcp_write(tpcb, send_buf1, sendlen1, TCP_WRITE_FLAG_COPY);
 //		err = tcp_write(tpcb, msg, strlen(msg), TCP_WRITE_FLAG_COPY);
