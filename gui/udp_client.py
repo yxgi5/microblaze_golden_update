@@ -104,7 +104,7 @@ class client(metaclass=Singleton):
         """
         if self.link is False:
             try:
-                self.udp_client_start()
+                self.client_start()
             except Exception as ret:
                 raise Exception(ret)
         else:

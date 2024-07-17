@@ -15,14 +15,16 @@ def recv_msg(data,s,addr):
 	print(recv_value)
 	
 	if recv_cmd == 0x10:
-		
+		print("read cmd")
 		pass
 	elif recv_cmd == 0x11:
-		
+		print("write cmd")
 		pass
 	
 	try:
-		s.sendto(data, addr)
+		print("sending ", data)
+		s.send(data)
+		# s.send(b'Thank you for connecting')
 	except Exception as ret:
 		print('发送失败\n')
 		raise Exception(ret)
@@ -32,32 +34,37 @@ def main():
 
 	host="0.0.0.0"
 	port = 5555
-	s = socket(AF_INET,SOCK_DGRAM)
+	s = socket(AF_INET, SOCK_STREAM)
 	s.bind((host,port))
-
+	s.listen(5)
+	
 	addr = (host,port)
 	print(addr)
 
 	buf=1024
-	#s.settimeout(2)
 
+	
+	#s.settimeout(2)
+	conn, addr = s.accept()
+	print(f"Accepted connection from {addr[0]}:{addr[1]}")
 	try:
 		while True:
-			#s.settimeout(2)
-			data,addr = s.recvfrom(buf)
+			data = conn.recv(buf)
 			if data is None:
 				break
 			else:
 				print(data)
 				print(addr)
-				recv_msg(data,s,addr)
+				recv_msg(data,conn,addr)
+				# conn.send(b'Thank you for connecting')
+				print("sent done")
 
 	except Exception as ret:
 		print(ret)
 		pass		
-				
-	#except timeout:
-		#print("timeout")
+
+	print("Connection to client closed")		
+	conn.close()
 
 if __name__ == '__main__':
     main()

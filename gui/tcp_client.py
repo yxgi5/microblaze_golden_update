@@ -89,9 +89,14 @@ class client(metaclass=Singleton):
                 print(ret)
                 pass
             else:
-
                 print(self.recv_msg)
                 self.recieved_even.set()
+                # if(self.recv_msg != b''):
+                #     print(self.recv_msg)
+                #     self.recieved_even.set()
+                #     time.sleep(1)
+                # else:
+                #     continue
 
         # print('thread stoping\n')
         self.stop_running.set()
@@ -105,7 +110,7 @@ class client(metaclass=Singleton):
         """
         if self.link is False:
             try:
-                self.udp_client_start()
+                self.client_start()
             except Exception as ret:
                 raise Exception(ret)
         else:

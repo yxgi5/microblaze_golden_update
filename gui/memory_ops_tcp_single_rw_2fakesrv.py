@@ -22,6 +22,8 @@ def main():
     del m1
     
     value = status[1] + 1;
+
+    value = 5
     
     m2=memory_ops.memory_ops(ut)
     status=m2.write_reg(0x81000000, value)
@@ -31,13 +33,13 @@ def main():
         print("write ng")
     del m2
 
-    m3=memory_ops.memory_ops(ut)
-    status=m3.read_reg(0x81000000)
-    if status[0]:
-        print("ok, 0x%x"%status[1])
-    else:
-        print("ng")
-    del m3
+    # m3=memory_ops.memory_ops(ut)
+    # status=m3.read_reg(0x81000000)
+    # if status[0]:
+    #     print("ok, 0x%x"%status[1])
+    # else:
+    #     print("ng")
+    # del m3
 
     # cnt = 252
     # cnt = 270
