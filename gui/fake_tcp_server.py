@@ -5,6 +5,9 @@ from socket import *
 import struct
 
 def recv_msg(data,s,addr):
+	if data == b'':
+		return
+	
 	recv_lenth=struct.unpack('H', data[0:2])[0]
 	print(recv_lenth)
 	recv_cmd=data[4]
@@ -43,28 +46,34 @@ def main():
 
 	buf=1024
 
-	
-	#s.settimeout(2)
-	conn, addr = s.accept()
-	print(f"Accepted connection from {addr[0]}:{addr[1]}")
-	try:
+	while True:
+		#s.settimeout(2)
+		conn, addr = s.accept()
+		print(f"Accepted connection from {addr[0]}:{addr[1]}")
+
 		while True:
-			data = conn.recv(buf)
-			if data is None:
-				break
+			try:
+				data = conn.recv(buf)
+			except Exception as ret:
+				print(ret)
+				#pass
+				raise Exception(ret)
+
 			else:
-				print(data)
-				print(addr)
-				recv_msg(data,conn,addr)
-				# conn.send(b'Thank you for connecting')
-				print("sent done")
+				# if data == None:
+				if data == b'':
+					# print("data is None")
+					break
 
-	except Exception as ret:
-		print(ret)
-		pass		
+				else:
+					print(data)
+					print(addr)
+					recv_msg(data,conn,addr)
+					# conn.send(b'Thank you for connecting')
+					# print("sent done")
 
-	print("Connection to client closed")		
-	conn.close()
+		print("Connection to client closed")		
+		conn.close()
 
 if __name__ == '__main__':
     main()

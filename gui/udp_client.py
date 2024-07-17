@@ -88,7 +88,6 @@ class client(metaclass=Singleton):
                 print(ret)
                 pass
             else:
-
                 print(self.recv_msg)
                 self.recieved_even.set()
 

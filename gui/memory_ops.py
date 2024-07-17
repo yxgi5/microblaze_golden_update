@@ -130,8 +130,8 @@ class memory_ops():
         result.append(True)
         recv_msg= self.recv_msg_prepare(self.ut.recv_msg)
         data1=recv_msg[9:13]
-        print(self.ut.recv_msg)
-        print(data1)
+        # print(self.ut.recv_msg)
+        # print(data1)
         value=struct.unpack('I',data1)[0]
         result.append(value)
         return result
@@ -146,7 +146,7 @@ class memory_ops():
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(2)
+        status = self.ut.recieved_even.wait(0.2)
         result=[]
         if status is not True:
             raise Exception("Recv timeout")
@@ -206,7 +206,7 @@ class memory_ops():
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(5)
+        status = self.ut.recieved_even.wait(0.2)
         if status is not True:
             raise Exception("Recv timeout")
         self.ut.recieved_even.clear() # must clear
@@ -275,7 +275,7 @@ class memory_ops():
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         if status is not True:
             raise Exception("Recv timeout")
         self.ut.recieved_even.clear() # must clear
@@ -330,7 +330,7 @@ class memory_ops():
         except Exception as ret:
             raise Exception(ret)
 
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         result = []
         if status is not True:
             raise Exception("Recv timeout")
@@ -393,7 +393,7 @@ class memory_ops():
         except Exception as ret:
             raise Exception(ret)
 
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         result = []
         if status is not True:
             raise Exception("Recv timeout")
