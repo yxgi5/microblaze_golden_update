@@ -53,7 +53,7 @@ extern u32 total_bytes;
 //extern int receivelen = 0;
 //extern int sendlen = 0;
 //extern u8 cerrent_ch;
-//extern u8 reset_pl;
+extern u8 reset_pl;
 //#endif // if defined (TCP_COMMAND_SRV) || defined (UDP_COMMAND_SRV)
 
 extern struct netif server_netif;

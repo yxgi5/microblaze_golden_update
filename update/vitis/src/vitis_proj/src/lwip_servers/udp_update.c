@@ -8,7 +8,9 @@ static struct udp_pcb *client_pcb = NULL;
 //static u8 rxbuffer[MAX_FLASH_LEN];
 //static u32 total_bytes = 0;
 static int start_update_flag = 0 ;
-
+static int start_update_type = 0 ;
+static uint8_t md5sum[16];
+static uint32_t tsize;
 
 void print_udp_update_header(void)
 {
@@ -134,10 +136,39 @@ void udp_update_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
     upcb->remote_port = port;
     client_pcb = upcb;
 
-    if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
-        start_update_flag = 1;
-        udp_update_svr_send_msg("Start QSPI Update\r\n");
-    } else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
+    if (!(memcmp("md5sum", p->payload, 6))) {
+    	memcpy(md5sum, p->payload + 6, 16);
+    	memcpy(&tsize, p->payload + 6 + 16, 4);
+    	NOP();
+	} else if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_type = 0;
+			start_update_flag = 1;
+			udp_update_svr_send_msg("Start QSPI Update\r\n");
+		}
+		else
+		{
+			total_bytes = 0;
+		}
+        NOP();
+    } else if (q->tot_len == 6 && !(memcmp("golden", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_flag = 1;
+			start_update_type = 1;
+			udp_update_svr_send_msg("Start QSPI Update\r\n");
+		}
+		else
+		{
+			total_bytes = 0;
+		}
+		NOP();
+	} else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
         start_update_flag = 0;
         total_bytes = 0;
         udp_update_svr_send_msg("Clear received data\r\n");
@@ -199,10 +230,11 @@ void transfer_udp_update_data(void)
 //		StartUpdate = 0 ;
 //		ReceivedCount = 0;
         bsp_printf("Start QSPI Update!\r\n");
+        bsp_printf("tsize = %d\r\n", tsize);
         bsp_printf("file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         sprintf(msg, "file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         udp_update_svr_send_msg(msg);
-        if (qspi_update(total_bytes, rxbuffer) != XST_SUCCESS)
+        if (qspi_update(total_bytes, rxbuffer, start_update_type) != XST_SUCCESS)
         {
         	udp_update_svr_send_msg("Update Qspi Error!\r\n");
             bsp_printf("Update Qspi Error!\r\n");

@@ -11,7 +11,7 @@
 //#include <assert.h>
 //#include <ctype.h>
 
-#define __BSP_VER__ 0x00000001
+#define __BSP_VER__ 0x00000002
 
 /*
  * PLATFORM_ZYNQ or PLATFORM_ZYNQMP defined in xparameters.h
@@ -160,6 +160,7 @@ extern INTC InterruptController;	/* Instance of the Interrupt Controller */
 #endif // MODBUS_RTU_SLAVE
 
 // 自定义数据头文件
+#include "md5_b/md5_b.h"
 #include "serdes/serdes.h"
 
 // lwip servers

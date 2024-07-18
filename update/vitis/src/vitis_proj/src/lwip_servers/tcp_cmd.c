@@ -44,7 +44,6 @@ uint8_t send_buf1[1500] = {0};
 int receivelen1 = 0;
 int sendlen1 = 0;
 u8 cerrent_ch;
-u8 reset_pl;
 
 static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf *p, err_t err)
 {

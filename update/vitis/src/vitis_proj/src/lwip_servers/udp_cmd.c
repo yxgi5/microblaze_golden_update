@@ -30,7 +30,6 @@ uint8_t send_buf[1500] = {0};
 int receivelen = 0;
 int sendlen = 0;
 u8 cerrent_ch;
-u8 reset_pl;
 
 void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		const ip_addr_t *addr, u16_t port)
@@ -287,7 +286,7 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		{
 			uint8_t var1;
 			memcpy(&var1,receivebuf+7,1);
-		//	reset_pl = var1;
+			reset_pl = var1;
 			memcpy(send_buf,receivebuf,7);
 			memcpy(send_buf+7,&msg_send,1);
 			sendlen = 7 + 1 + 1;

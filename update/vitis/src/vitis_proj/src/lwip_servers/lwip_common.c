@@ -16,7 +16,7 @@ u32 total_bytes = 0;
 //int receivelen = 0;
 //int sendlen = 0;
 //u8 cerrent_ch;
-//u8 reset_pl;
+u8 reset_pl=0;
 //#endif // if defined (TCP_COMMAND_SRV) || defined (UDP_COMMAND_SRV)
 
 
@@ -130,7 +130,6 @@ void start_applications(void)
 #if defined (UDP_COMMAND_SRV)
 	start_udp_cmd_application();
 #endif // #if defined (UDP_COMMAND_SRV)
-
 }
 
 void transfer_data(struct netif *netif)
@@ -157,6 +156,12 @@ void transfer_data(struct netif *netif)
 #if defined (UDP_COMMAND_SRV)
 	transfer_udp_cmd_data();
 #endif // #if defined (UDP_COMMAND_SRV)
+
+	if(reset_pl)
+	{
+		reset_pl = 0;
+	    ISSUE_IPROG(0x00900000);
+	}
 }
 
 int lwip_common_init(struct netif *netif)

@@ -103,17 +103,26 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
         fileLen = fd.tell()
         print("file-len:%d" % fileLen)
         fmd5 = hashlib.md5(fcont)
+        fmd5_bytes=bytes.fromhex(fmd5.hexdigest().upper())
         md5string = fmd5.hexdigest().upper()
         print(md5string)
+        # fileLen_byts=fileLen.to_bytes(4,'big')
+        fileLen_byts=fileLen.to_bytes(4,'little')
         file_len_str = str(fileLen)
+        print(file_len_str)
         fd.close()
+
+        s = socket(AF_INET, SOCK_DGRAM)
+
         self.finishSignal.emit([self.uploadFileName, " md5sum:", md5string, " \n"])  ## 发送信号 告诉主线程
         # sendDataFirst = struct.pack('!H%dsb5sb5sb%dsb' % (len(md5string), len(file_len_str)), 2,
         #                             md5string.encode('gb2312'), 0,
         #                             'octet'.encode('gb2312'), 0, 'tsize'.encode('gb2312'), 0, file_len_str.encode(), 0)
-        sendDataFirst = b"clear"
+        sendDataFirst = struct.pack('!6s%ds%ds' % (len(fmd5_bytes), len(fileLen_byts)), 'md5sum'.encode(), fmd5_bytes, fileLen_byts)
 
-        s = socket(AF_INET, SOCK_DGRAM)
+        s.sendto(sendDataFirst, (self.server_ip, 6789))
+
+        sendDataFirst = b"clear"
 
         f = open(self.uploadFileName, 'rb')
         print("reopen file ok")
@@ -152,13 +161,13 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
             # 发送数据到tftp服务器
             # s.sendto(sendData, serverInfo)  # 第二次发给服务器的随机端口
             s.sendto(readFileData, serverInfo)
-            time.sleep(0.001)
+            time.sleep(0.00015)
             data = [0,10,20,30,40,50,60,70,80,90,100]
             process_percent = int((send_len /fileLen) *100)
             if pre_percent != process_percent:
                 pre_percent = process_percent
                 if process_percent in data:
-                    self.finishSignal.emit(["Transmission complete: " + str(process_percent) + "%"]) 
+                    self.finishSignal.emit(["Transmission progress: " + str(process_percent) + "%"]) 
             # time.sleep(0.001)
             # self.finishSignal.emit(["#"])
 
@@ -183,6 +192,7 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
                 # s.close()
                 time.sleep(0.01)
                 s.sendto(b"update", (self.server_ip, 6789))
+                # s.sendto(b"golden", (self.server_ip, 6789))
                 break
 
             # fileNum += 1
