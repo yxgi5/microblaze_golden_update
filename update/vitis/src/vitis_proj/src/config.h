@@ -84,7 +84,7 @@ bsp config n_tx_descriptors 512
 #define UDP_COMMAND_SRV
 #define TCP_COMMAND_SRV
 #define UDP_UPDATE
-//#define TCP_UPDATE
+#define TCP_UPDATE
 
 
 #define USING_EEPROM

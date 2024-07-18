@@ -25,7 +25,9 @@ def tftp_md5_put(uploadFileName, server_ip, mydialog):
     # sendDataFirst = struct.pack('!H%dsb5sb5sb%dsb' % (len(md5string),len(file_len_str)), 2, md5string.encode('gb2312'), 0,
     #                             'octet'.encode('gb2312'), 0, 'tsize'.encode('gb2312'), 0,file_len_str.encode(), 0)
     sendDataFirst = b"clear"
-    s = socket(AF_INET, SOCK_DGRAM)
+    # s = socket(AF_INET, SOCK_DGRAM)
+    s = socket(AF_INET, SOCK_STREAM)
+    s.connect((server_ip, 6789))
 
     f = open(uploadFileName, 'rb')
     # print("reopen file ok")
@@ -112,7 +114,10 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
         print(file_len_str)
         fd.close()
 
-        s = socket(AF_INET, SOCK_DGRAM)
+        # s = socket(AF_INET, SOCK_DGRAM)
+        s = socket(AF_INET, SOCK_STREAM)
+        s.connect((self.server_ip, 6789))
+
 
         self.finishSignal.emit([self.uploadFileName, " md5sum:", md5string, " \n"])  ## 发送信号 告诉主线程
         # sendDataFirst = struct.pack('!H%dsb5sb5sb%dsb' % (len(md5string), len(file_len_str)), 2,
@@ -154,13 +159,13 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
             # print(send_len)
             if pre_percent == 0 and send_len == 1024:
                 self.finishSignal.emit(["Transmission Start!!!"]) 
-                self.finishSignal.emit(["Transmission complete: 0%"]) 
+                self.finishSignal.emit(["Transmission progress: 0%"]) 
             # 　打包
             # sendData = struct.pack('!HH', 3, fileNum) + readFileData
 
             # 发送数据到tftp服务器
             # s.sendto(sendData, serverInfo)  # 第二次发给服务器的随机端口
-            s.sendto(readFileData, serverInfo)
+            s.sendto(readFileData, (self.server_ip, 6789))
             time.sleep(0.00015)
             data = [0,10,20,30,40,50,60,70,80,90,100]
             process_percent = int((send_len /fileLen) *100)
@@ -190,7 +195,7 @@ class tftp_md5_put_tread(QtCore.QThread):  # The timer class is derived from the
                 self.thread_stop = True
                 self.finishSignal.emit(["transfer success !", "wait for flash erase...."])
                 # s.close()
-                time.sleep(0.01)
+                time.sleep(0.1)
                 s.sendto(b"update", (self.server_ip, 6789))
                 # s.sendto(b"golden", (self.server_ip, 6789))
                 break
