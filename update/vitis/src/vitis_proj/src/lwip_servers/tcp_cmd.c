@@ -323,7 +323,7 @@ static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf 
 		{
 			uint8_t var1;
 			memcpy(&var1,receivebuf1+7,1);
-		//	reset_pl = var1;
+			reset_pl = var1;
 			memcpy(send_buf1,receivebuf1,7);
 			memcpy(send_buf1+7,&msg_send,1);
 			sendlen1 = 7 + 1 + 1;

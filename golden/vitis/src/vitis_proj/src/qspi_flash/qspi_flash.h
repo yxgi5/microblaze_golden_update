@@ -225,7 +225,8 @@ typedef struct{
 
 int qspi_init(void);
 #if defined (UDP_UPDATE) || defined (TCP_UPDATE)
-int qspi_update(u32 total_bytes, const u8 *flash_data);
+//int qspi_update(u32 total_bytes, const u8 *flash_data);
+int qspi_update(u32 total_bytes, const u8 *flash_data, int type);
 #endif // UDP_UPDATE || TCP_UPDATE
 //int update_qspi(XQspiPsu *QspiPsuInstancePtr, u16 QspiPsuDeviceId, unsigned int TotoalLen, char *FlashDataToSend) ;
 
@@ -392,7 +393,8 @@ extern XQspiPs QspiInstance;
 
 int qspi_init(void);
 #if defined (UDP_UPDATE) || defined (TCP_UPDATE)
-int qspi_update(u32 total_bytes, const u8 *flash_data);
+//int qspi_update(u32 total_bytes, const u8 *flash_data);
+int qspi_update(u32 total_bytes, const u8 *flash_data, int type);
 #endif // UDP_UPDATE || TCP_UPDATE
 void FlashErase(XQspiPs *QspiPtr, u32 Address, u32 ByteCount);
 void FlashWrite(XQspiPs *QspiPtr, u32 Address, u32 ByteCount, u8 Command);
@@ -544,7 +546,8 @@ extern XSpi XSpiInstance;
 
 int qspi_init(void);
 #if defined (UDP_UPDATE) || defined (TCP_UPDATE)
-int qspi_update(u32 total_bytes, const u8 *flash_data);
+//int qspi_update(u32 total_bytes, const u8 *flash_data);
+int qspi_update(u32 total_bytes, const u8 *flash_data, int type);
 #endif // UDP_UPDATE || TCP_UPDATE
 void FlashErase(XSpi *XSpiPtr, u32 Address, u32 ByteCount);
 void FlashWrite(XSpi *XSpiPtr, u32 Address, u32 ByteCount, u8 Command);

@@ -169,6 +169,7 @@ class MyDialog(QtWidgets.QMainWindow):
 
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
+        self.upgrade_button_golden.setDisabled(True)
 
         self.pushButton_rst_all.setDisabled(True)
         # settings
@@ -244,6 +245,7 @@ class MyDialog(QtWidgets.QMainWindow):
         #upgrade file
         self.upgrade_file_button.clicked.connect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.connect(self.upgrade_file_handler)
+        self.upgrade_button_golden.clicked.connect(self.upgrade_golden_handler)
         # self.upgrade_file_extract_btn.clicked.connect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.connect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.connect(self.upgrade_sw_handler)
@@ -298,6 +300,7 @@ class MyDialog(QtWidgets.QMainWindow):
         #upgrade
         self.upgrade_file_button.clicked.disconnect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.disconnect(self.upgrade_file_handler)
+        self.upgrade_button_golden.clicked.disconnect(self.upgrade_golden_handler)
         # self.upgrade_file_extract_btn.clicked.disconnect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.disconnect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.disconnect(self.upgrade_sw_handler)
@@ -633,6 +636,18 @@ class MyDialog(QtWidgets.QMainWindow):
             else :
                 self.textEdit_upgradeFile_out_put.append(word)
 
+    # def RecvTftpTreadSinal1(self, ls):
+    #     # 使用传回的返回值
+    #     # if(ls == ['programme exit']):
+    #     #     self.channel_timer.start(1000)#传送结束后重新开启定时器                        
+    #     for word in ls:
+    #         if ((word == "#") or (word == ".") or (word == "*")):
+    #             self.textEdit_upgradeFile_out_put.moveCursor(QTextCursor.End)
+    #             self.textEdit_upgradeFile_out_put.insertPlainText(word)
+    #            # print(".")
+    #         else :
+    #             self.textEdit_upgradeFile_out_put.append(word)
+
     def upgrade_file_handler(self):
         # self.channel_timer.stop()#传送开始前关闭定时器
         print("upgrade firmeware")
@@ -641,9 +656,9 @@ class MyDialog(QtWidgets.QMainWindow):
             return
         print("self.textEdit_upgradeFile.text()")
         try:
-            flash_add_cmd = memory_ops.pravite_cmd.upgrade_region_cmd.value
-            flash_addr= memory_ops.flash_upgrade_addr.all.value
-            self.m1.write_pravite_value(flash_add_cmd, flash_addr)
+            # flash_add_cmd = memory_ops.pravite_cmd.upgrade_region_cmd.value
+            # flash_addr= memory_ops.flash_upgrade_addr.all.value
+            # self.m1.write_pravite_value(flash_add_cmd, flash_addr)
             self.tftpThread = tftp_put.tftp_md5_put_tread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text())
             self.tftpThread.finishSignal.connect(self.RecvTftpTreadSinal)
             self.tftpThread.start()
@@ -651,6 +666,26 @@ class MyDialog(QtWidgets.QMainWindow):
             QMessageBox.information(self, "Error!", "Please check the file format")
             return
         # self.channel_timer.start()  # 传送开始前关闭定时器
+
+    def upgrade_golden_handler(self):
+        # self.channel_timer.stop()#传送开始前关闭定时器
+        print("golden firmeware")
+        if self.textEdit_upgradeFile.text()=="":
+            QMessageBox.information(self, "Error!", "please select the file")
+            return
+        print("self.textEdit_upgradeFile.text()")
+        try:
+            # flash_add_cmd = memory_ops.pravite_cmd.upgrade_region_cmd.value
+            # flash_addr= memory_ops.flash_upgrade_addr.all.value
+            # self.m1.write_pravite_value(flash_add_cmd, flash_addr)
+            self.tftpThread1 = tftp_put.tftp_md5_put_tread_g(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text())
+            self.tftpThread1.finishSignal.connect(self.RecvTftpTreadSinal)
+            self.tftpThread1.start()
+        except Exception as ret:
+            QMessageBox.information(self, "Error!", "Please check the file format")
+            return
+        # self.channel_timer.start()  # 传送开始前关闭定时器
+
 
     def upgrade_fpga_handler(self):
         print("upgrade pl firmware")
@@ -923,6 +958,7 @@ class MyDialog(QtWidgets.QMainWindow):
 
                 self.upgrade_file_button.setDisabled(False)
                 self.upgrade_button.setDisabled(False)
+                self.upgrade_button_golden.setDisabled(False)
 
                 pass
             pass
@@ -1001,6 +1037,7 @@ class MyDialog(QtWidgets.QMainWindow):
 
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
+        self.upgrade_button_golden.setDisabled(True)
 
         #HSY
         self.freq_label.setText("?")

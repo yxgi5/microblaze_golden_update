@@ -60,6 +60,15 @@ int main()
     Status = isFallbacked();
     bsp_printf("isFallbacked = %d\n\r", Status);
     while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    if (!XUartLite_IsReceiveEmpty(XPAR_UARTLITE_0_BASEADDR))
+    {
+    	u8 Data;
+		Data = XUartLite_RecvByte(XPAR_UARTLITE_0_BASEADDR);
+    	if((Data == ' '))
+    	{
+    		Status = 1;
+    	}
+    }
     if (!Status)
     {
     	u32 RegVal;
