@@ -87,7 +87,7 @@ bsp config n_tx_descriptors 512
 #define TCP_UPDATE
 
 
-//#define USING_EEPROM
+#define USING_EEPROM
 
 //#define MODBUS_RTU_SLAVE
 
