@@ -8,8 +8,9 @@ import udp_client
 import memory_ops
 
 def main():
-    ip='192.168.1.10'
-    ut = udp_client.udp_client(server_host=ip)
+    # ip='192.168.1.110'
+    ip='0.0.0.0'
+    ut = udp_client.client(server_host=ip)
     
     m1=memory_ops.memory_ops(ut)
     status=m1.read_reg(0x81000000)
@@ -73,7 +74,7 @@ def main():
     #     print(hex(result[index]))
     # del m6
     
-    ut.udp_close()
+    ut.close()
     print('main end')
 
 if __name__ == '__main__':

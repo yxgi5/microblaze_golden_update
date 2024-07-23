@@ -116,7 +116,7 @@ class memory_ops():
         self.msg = self.read_prepare(reg_addr)
        
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -130,7 +130,8 @@ class memory_ops():
         result.append(True)
         recv_msg= self.recv_msg_prepare(self.ut.recv_msg)
         data1=recv_msg[9:13]
-        print(data1)
+        # print(self.ut.recv_msg)
+        # print(data1)
         value=struct.unpack('I',data1)[0]
         result.append(value)
         return result
@@ -141,11 +142,11 @@ class memory_ops():
         self.msg = self.wirte_prepare(reg_addr, reg_value)
         
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         result=[]
         if status is not True:
             raise Exception("Recv timeout")
@@ -196,13 +197,16 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
 
     def read_bulk(self, reg_addr, cnt):
+        if (cnt>358):
+            raise Exception("cnt should not bigger than 358")
+
         msg = self.read_bulk_prepare(reg_addr, cnt)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(5)
+        status = self.ut.recieved_even.wait(0.2)
         if status is not True:
             raise Exception("Recv timeout")
         self.ut.recieved_even.clear() # must clear
@@ -210,7 +214,9 @@ class memory_ops():
         recv_msg=self.recv_msg_prepare(self.ut.recv_msg)
         if recv_msg[2:13] != msg[2:13]:
             raise Exception("Recv ack err")
-            
+        
+        # print(cnt*4)
+        # print(len(recv_msg))
         result = struct.unpack('I'*cnt, recv_msg[13:13+cnt*4])
         
         return result
@@ -260,13 +266,16 @@ class memory_ops():
         return struct.pack('B'*len(msg), *msg)
         
     def write_bulk(self, reg_addr, send_data):
+        if len(send_data) > 358 :
+            raise Exception("len of send_data should not bigger than 358")
+
         msg = self.write_bulk_prepare(reg_addr, send_data)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
             
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         if status is not True:
             raise Exception("Recv timeout")
         self.ut.recieved_even.clear() # must clear
@@ -317,11 +326,11 @@ class memory_ops():
     def read_pravite_msg(self, msg_cmd, msg_len):
         msg = self.read_pmsg_prepare(msg_cmd, msg_len)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
 
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         result = []
         if status is not True:
             raise Exception("Recv timeout")
@@ -380,11 +389,11 @@ class memory_ops():
         self.msg = self.wirte_pravite_prepare(cmd, value)
         print(self.msg)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
 
-        status = self.ut.recieved_even.wait(0.1)
+        status = self.ut.recieved_even.wait(0.2)
         result = []
         if status is not True:
             raise Exception("Recv timeout")

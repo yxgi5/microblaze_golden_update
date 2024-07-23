@@ -336,6 +336,114 @@ int ISSUE_IPROG(u32 iprog_address)
 	return XST_SUCCESS;
 }
 
+//#define XHI_BOOTSTS_READ		0x2802C001	// see ug470: 0b10110 << 13 = 0x2c000
+//static int READ_BOOTSTS_CFG(u32 *StsCode)
+//{
+////	int Status;
+//	u32 Index;
+//	u32 Retries;
+//
+//	u32 ReadId[7] =
+//	{
+//		XHI_DUMMY_PACKET,   /* Dummy Word */
+//		XHI_SYNC_PACKET,    /* Sync Word*/
+//		XHI_NOOP_PACKET,    /* Type 1 NO OP */
+//		XHI_NOOP_PACKET,    /* Type 1 NO OP */
+//		XHI_BOOTSTS_READ, /* Read Product ID Code Register */
+//		XHI_NOOP_PACKET,    /* Type 1 NO OP */
+//		XHI_NOOP_PACKET,    /* Type 1 NO OP */
+//	};
+//
+//
+//	/*
+//	 * Write command sequence to the FIFO
+//	 */
+//	for (Index = 0; Index < 7; Index++) {
+//		XHwIcap_WriteReg(XPAR_HWICAP_0_BASEADDR, XHI_WF_OFFSET, ReadId[Index]);
+//	}
+//
+//
+//	/*
+//	 * Start the transfer of the data from the FIFO to the ICAP device.
+//	 */
+//	XHwIcap_WriteReg(XPAR_HWICAP_0_BASEADDR, XHI_CR_OFFSET, XHI_CR_WRITE_MASK);
+//
+//	/*
+//	 * Poll for done, which indicates end of transfer
+//	 */
+//	Retries = 0;
+//	while ((XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_SR_OFFSET) &
+//			XHI_SR_DONE_MASK) != XHI_SR_DONE_MASK) {
+//		Retries++;
+//		if (Retries > XHI_MAX_RETRIES) {
+//
+//			/*
+//			 * Waited to long. Exit with error.
+//			 */
+//			printf("\r\nHwIcapLowLevelExample failed- retries  \
+//			failure. \r\n\r\n");
+//
+//			return XST_FAILURE;
+//		}
+//	}
+//
+//	/*
+//	 * Wait till the Write bit is cleared in the CR register.
+//	 */
+//	while ((XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_CR_OFFSET)) &
+//					XHI_CR_WRITE_MASK);
+//	/*
+//	 * Write to the SIZE register. We want to readback one word.
+//	 */
+//	XHwIcap_WriteReg(XPAR_HWICAP_0_BASEADDR, XHI_SZ_OFFSET, 1);
+//
+//
+//	/*
+//	 * Start the transfer of the data from ICAP to the FIFO.
+//	 */
+//	XHwIcap_WriteReg(XPAR_HWICAP_0_BASEADDR, XHI_CR_OFFSET, XHI_CR_READ_MASK);
+//
+//	/*
+//	 * Poll for done, which indicates end of transfer
+//	 */
+//	Retries = 0;
+//	while ((XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_SR_OFFSET) &
+//			XHI_SR_DONE_MASK) != XHI_SR_DONE_MASK) {
+//		Retries++;
+//		if (Retries > XHI_MAX_RETRIES) {
+//
+//			/*
+//			 * Waited to long. Exit with error.
+//			 */
+//
+//			return XST_FAILURE;
+//		}
+//	}
+//
+//	/*
+//	 * Wait till the Read bit is cleared in the CR register.
+//	 */
+//	while ((XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_CR_OFFSET)) &
+//					XHI_CR_READ_MASK);
+//	/*
+//	 * Return the IDCODE value
+//	 */
+//	*StsCode =   XHwIcap_ReadReg(XPAR_HWICAP_0_BASEADDR, XHI_RF_OFFSET);
+//
+//	return XST_SUCCESS;
+//}
+//
+//int READ_BOOTSTS(u32 *StsCode)
+//{
+//	int Status;
+//
+//	Status = READ_BOOTSTS_CFG(StsCode); // dummy read
+//	Status = READ_BOOTSTS_CFG(StsCode);
+//
+//	return Status;
+//}
+
+
 int main()
 {
 	elf32_hdr hdr;
@@ -360,6 +468,12 @@ int main()
 //	xgpio_init();
 	usleep(100000);
 	print("\r\nSPI ELF Bootloader\r\n");
+
+//	u32 StsCode;
+//	READ_BOOTSTS(&StsCode);
+//	print(" StsCode = ");
+//	putnum(sizeof(StsCode));
+//	print("\r\n");
 #endif
 
 	// OK
@@ -515,6 +629,7 @@ int main()
 	{
 #ifdef VERBOSE
 		print("Invalid ELF header");
+		print("\r\n");
 #endif
 
 #if !defined (QFLASH_LE_16MB)

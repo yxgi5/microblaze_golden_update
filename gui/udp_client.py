@@ -36,7 +36,7 @@ class Singleton(type):
             cls._instances[cls] = super(Singleton, cls).__call__(*args, **kwargs)
         return cls._instances[cls]
 
-class udp_client(metaclass=Singleton):
+class client(metaclass=Singleton):
     
     def __init__(self, server_host='192.168.1.10', server_port=5555):
         self.server_host = server_host
@@ -52,21 +52,21 @@ class udp_client(metaclass=Singleton):
         self.stop_running.clear()      # 将running设置为False
         
         try:
-            self.udp_client_start()
+            self.client_start()
         except Exception as ret:
             raise Exception(ret)
         
-    def udp_client_start(self):
+    def client_start(self):
         """
         开启UDP客户端方法
         :return:
         """
         self.udp_socket = socket(AF_INET, SOCK_DGRAM)
-        self.client_thread = Thread(target=self.udp_client_concurrency)
+        self.client_thread = Thread(target=self.client_concurrency)
         self.client_thread.start()
         self.link = True
             
-    def udp_client_concurrency(self):
+    def client_concurrency(self):
         """
         用于创建一个线程持续监听UDP通信
         :return:
@@ -88,7 +88,6 @@ class udp_client(metaclass=Singleton):
                 print(ret)
                 pass
             else:
-
                 print(self.recv_msg)
                 self.recieved_even.set()
 
@@ -97,14 +96,14 @@ class udp_client(metaclass=Singleton):
         self.udp_socket.close()
 
         
-    def udp_send(self, send_msg):
+    def send(self, send_msg):
         """
         功能函数，用于UDP客户端发送消息
         :return: None
         """
         if self.link is False:
             try:
-                self.udp_client_start()
+                self.client_start()
             except Exception as ret:
                 raise Exception(ret)
         else:
@@ -114,7 +113,7 @@ class udp_client(metaclass=Singleton):
                 print('发送失败\n')
                 raise Exception(ret)
 
-    def udp_close(self):
+    def close(self):
         """
         功能函数，关闭网络连接的方法
         :return:

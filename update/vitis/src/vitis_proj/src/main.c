@@ -57,6 +57,10 @@ int main()
 {
 	int Status ;
 
+	u32 StsCode;
+	READ_BOOTSTS(&StsCode);
+	bsp_printf("StsCode = 0x%08x\n\r", (unsigned int)StsCode);
+
     init_platform(); // include interrupts setup
 
 #if defined(XPAR_XGPIO_I2C_0_AXI_GPIO_0_DEVICE_ID)

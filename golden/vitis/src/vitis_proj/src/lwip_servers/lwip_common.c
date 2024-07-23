@@ -7,7 +7,7 @@
 u8 rxbuffer[MAX_FLASH_LEN];
 //void * rxbuffer;	// cannot use this if bigger than 4MB
 u32 total_bytes = 0;
-int start_update_flag = 0 ;
+//int start_update_flag = 0 ;
 #endif // #if defined (UDP_UPDATE) || defined (TCP_UPDATE)
 
 //#if defined (TCP_COMMAND_SRV) || defined (UDP_COMMAND_SRV)
@@ -16,7 +16,7 @@ int start_update_flag = 0 ;
 //int receivelen = 0;
 //int sendlen = 0;
 //u8 cerrent_ch;
-//u8 reset_pl;
+u8 reset_pl=0;
 //#endif // if defined (TCP_COMMAND_SRV) || defined (UDP_COMMAND_SRV)
 
 
@@ -130,7 +130,6 @@ void start_applications(void)
 #if defined (UDP_COMMAND_SRV)
 	start_udp_cmd_application();
 #endif // #if defined (UDP_COMMAND_SRV)
-
 }
 
 void transfer_data(struct netif *netif)
@@ -157,6 +156,13 @@ void transfer_data(struct netif *netif)
 #if defined (UDP_COMMAND_SRV)
 	transfer_udp_cmd_data();
 #endif // #if defined (UDP_COMMAND_SRV)
+
+	if(reset_pl)
+	{
+		reset_pl = 0;
+//		WATCHDOG_TIMER_CFG(0);
+	    ISSUE_IPROG(0);
+	}
 }
 
 int lwip_common_init(struct netif *netif)

@@ -9,7 +9,7 @@ import memory_ops
 
 def main():
     ip='192.168.1.10'
-    ut = udp_client.udp_client(server_host=ip)
+    ut = udp_client.client(server_host=ip)
     
     # m1=memory_ops.memory_ops(ut)
     # status=m1.read_reg(0x81000000)
@@ -38,12 +38,14 @@ def main():
     #     print("ng")
     # del m3
 
-    cnt = 252
-    cnt = 270
-    cnt = 375 # MTU=1500 maximum size of the Ethernet frame’s payload. Payload better less than 1472 or 1480
-    cnt = 400
-    cnt = 500
-    cnt = 700
+    # cnt = 252
+    # cnt = 270
+    # cnt = 366
+    cnt = 358   # single pack payload no more than 1446 in tcp
+    # cnt = 375 # MTU=1500 maximum size of the Ethernet frame’s payload. Payload better less than 1472 or 1480
+    # cnt = 400
+    # cnt = 500
+    # cnt = 700
 
     m4=memory_ops.memory_ops(ut)
     # If packet fragmentation is allowed, a packet can be up to 65,535 bytes. It would just be split into multiple frames and sent
@@ -73,7 +75,7 @@ def main():
         print(hex(result[index]))
     del m6
     
-    ut.udp_close()
+    ut.close()
     print('main end')
 
 if __name__ == '__main__':

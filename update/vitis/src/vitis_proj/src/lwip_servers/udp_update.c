@@ -7,8 +7,11 @@ static struct udp_pcb *client_pcb = NULL;
 
 //static u8 rxbuffer[MAX_FLASH_LEN];
 //static u32 total_bytes = 0;
-//static int start_update_flag = 0 ;
-
+static int start_update_flag = 0 ;
+static int start_update_type = 0 ;
+static uint8_t md5sum[16];
+static uint32_t tsize;
+//static int send_msg_enabled = 0 ;
 
 void print_udp_update_header(void)
 {
@@ -18,18 +21,21 @@ void print_udp_update_header(void)
 void udp_update_svr_send_msg(const char *msg)
 {
 #if (UDP_UPDATE_SVR_SEND_MSG == 1U)
-	static struct pbuf *pbuf2sent;
+	if(client_pcb != NULL)
+	{
+		static struct pbuf *pbuf2sent;
 
-	pbuf2sent = pbuf_alloc(PBUF_TRANSPORT, strlen(msg), PBUF_POOL);
-    if (!pbuf2sent)
-        bsp_printf("Error allocating pbuf\r\n");
+		pbuf2sent = pbuf_alloc(PBUF_TRANSPORT, strlen(msg), PBUF_POOL);
+		if (!pbuf2sent)
+			bsp_printf("Error allocating pbuf\r\n");
 
-    memcpy(pbuf2sent->payload, msg, strlen(msg));
+		memcpy(pbuf2sent->payload, msg, strlen(msg));
 
-    if (udp_send(client_pcb, pbuf2sent) != ERR_OK)
-        bsp_printf("UDP send error\r\n");
+		if (udp_send(client_pcb, pbuf2sent) != ERR_OK)
+			bsp_printf("UDP send error\r\n");
 
-    pbuf_free(pbuf2sent);
+		pbuf_free(pbuf2sent);
+	}
 #endif
 }
 
@@ -134,10 +140,43 @@ void udp_update_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
     upcb->remote_port = port;
     client_pcb = upcb;
 
-    if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
-        start_update_flag = 1;
-        udp_update_svr_send_msg("Start QSPI Update\r\n");
-    } else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
+    if (!(memcmp("md5sum", p->payload, 6))) {
+    	memcpy(md5sum, p->payload + 6, 16);
+    	memcpy(&tsize, p->payload + 6 + 16, 4);
+    	NOP();
+	} else if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_type = 0;
+			start_update_flag = 1;
+			udp_update_svr_send_msg("Start QSPI Update\r\n");
+		}
+		else
+		{
+			memset(md5sum, 0, 16);
+			tsize = 0;
+			total_bytes = 0;
+		}
+        NOP();
+    } else if (q->tot_len == 6 && !(memcmp("golden", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_flag = 1;
+			start_update_type = 1;
+			udp_update_svr_send_msg("Start QSPI Update\r\n");
+		}
+		else
+		{
+			memset(md5sum, 0, 16);
+			tsize = 0;
+			total_bytes = 0;
+		}
+		NOP();
+	} else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
         start_update_flag = 0;
         total_bytes = 0;
         udp_update_svr_send_msg("Clear received data\r\n");
@@ -151,12 +190,12 @@ void udp_update_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
         memcpy(&rxbuffer[total_bytes], q->payload, q->len);
         total_bytes += q->len;
         // TODO: checksum
-        if(!(memcmp("update", &rxbuffer[total_bytes-6], 6)))
-		{
-			total_bytes -= 6;
-			start_update_flag = 1;
-			udp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
-		}
+//        if(!(memcmp("update", &rxbuffer[total_bytes-6], 6)))
+//		{
+//			total_bytes -= 6;
+//			start_update_flag = 1;
+//			udp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
+//		}
     }
 
     pbuf_free(p);
@@ -199,10 +238,11 @@ void transfer_udp_update_data(void)
 //		StartUpdate = 0 ;
 //		ReceivedCount = 0;
         bsp_printf("Start QSPI Update!\r\n");
+        bsp_printf("tsize = %d\r\n", tsize);
         bsp_printf("file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         sprintf(msg, "file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         udp_update_svr_send_msg(msg);
-        if (qspi_update(total_bytes, rxbuffer) != XST_SUCCESS)
+        if (qspi_update(total_bytes, rxbuffer, start_update_type) != XST_SUCCESS)
         {
         	udp_update_svr_send_msg("Update Qspi Error!\r\n");
             bsp_printf("Update Qspi Error!\r\n");
@@ -211,6 +251,9 @@ void transfer_udp_update_data(void)
         {
             total_bytes = 0;
         }
+    	memset(md5sum, 0, 16);
+    	tsize = 0;
+    	client_pcb = NULL;
 	}
     start_update_flag = 0;
 }

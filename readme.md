@@ -123,6 +123,51 @@ isFallbacked = 1
 
 ```
 
+# 可靠性实验
+已知 break_update_bistream.sh 进行破坏的情况不能启动
+
+## POR
+```
+StsCode = 0x00000001
+isFallbacked = 0
+StsCode = 0x00000105
+isFallbacked = 0
+StsCode = 0x00000505
+isFallbacked = 0
+StsCode = 0x00000505
+isFallbacked = 0
+StsCode = 0x00000505
+isFallbacked = 0
+StsCode = 0x00000505
+isFallbacked = 0
+
+```
+这个情况可以在 0x01400000 写入一个 timer2.bin 的 barrier Image
+
+另外 写入 update_broken.bin 或者在 elf 末尾加 barrier Image 会出现跳转后无法 fallback 的 情况
+
+## reset_pl
+```
+StsCode = 0x00000305
+isFallbacked = 0
+```
+没有继续打印了
+
+## POR
+```
+StsCode = 0x00000001
+isFallbacked = 0
+```
+没有继续打印了
+
+
+## 针对实在没有 fallback 跳转的情况，应交互方式强制进入golden镜像
+这里定义启动时按空格键, 强制进入, 这样就可以再进行烧写。不再需要在第三个地址写 barrier Image
+
+## 指示灯
+需要 pl load 指示灯。在bootloader阶段如果断电，再上电会启动很久(1min左右), 再断电上电可以正常。PL指示灯借外壳可以在长时间等待不想等的情况下手动复位。
+需要 网络建立的指示灯。网络初始化还是要几秒到十几秒，有效情况下才进行上位机操作。
+
 
 
 

@@ -7,8 +7,11 @@ static struct tcp_pcb *client_pcb = NULL;
 
 //static u8 rxbuffer[MAX_FLASH_LEN];
 //static u32 total_bytes = 0;
-//static int start_update_flag = 0 ;
-
+static int start_update_flag = 0 ;
+static int start_update_type = 0 ;
+static uint8_t md5sum[16];
+static uint32_t tsize;
+//static int send_msg_enabled = 0 ;
 
 void print_tcp_update_header(void)
 {
@@ -18,23 +21,26 @@ void print_tcp_update_header(void)
 
 void tcp_update_svr_send_msg(const char *msg)
 {
-#if (SEND_MSG == 1U)
-	err_t err;
-    tcp_nagle_disable(client_pcb);
-    u32 tmp = tcp_sndbuf(client_pcb);
-//    if (tcp_sndbuf(client_pcb) > strlen(msg))
-    if(tmp > strlen(msg))
-    {
-        err = tcp_write(client_pcb, msg, strlen(msg), TCP_WRITE_FLAG_COPY);
-        if (err != ERR_OK)
-            bsp_printf("tcp_server: Error on tcp_write: %d\r\n", err);
-        err = tcp_output(client_pcb);
-        if (err != ERR_OK)
-            bsp_printf("tcp_server: Error on tcp_output: %d\r\n", err);
-    } else
-    {
-        bsp_printf("no space in tcp_sndbuf\r\n");
-    }
+#if (TCP_UPDATE_SVR_SEND_MSG == 1U)
+	if(client_pcb != NULL)
+	{
+		err_t err;
+		tcp_nagle_disable(client_pcb);
+		u32 tmp = tcp_sndbuf(client_pcb);
+//	    if (tcp_sndbuf(client_pcb) > strlen(msg))
+		if(tmp > strlen(msg))
+		{
+			err = tcp_write(client_pcb, msg, strlen(msg), TCP_WRITE_FLAG_COPY);
+			if (err != ERR_OK)
+				bsp_printf("tcp_server: Error on tcp_write: %d\r\n", err);
+			err = tcp_output(client_pcb);
+			if (err != ERR_OK)
+				bsp_printf("tcp_server: Error on tcp_output: %d\r\n", err);
+		} else
+		{
+			bsp_printf("no space in tcp_sndbuf\r\n");
+		}
+	}
 #endif
 }
 
@@ -113,16 +119,88 @@ static err_t tcp_update_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pb
     if (!p) {
 //        tcp_close(tpcb);
 //        tcp_recv(tpcb, NULL);
+
+		if(!(memcmp("update", &rxbuffer[total_bytes-6], 6))) {
+			uint8_t cacl_md5sum[16];
+			total_bytes -= 6;
+			md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+			if(memcmp(md5sum, cacl_md5sum, 16)==0)
+			{
+				start_update_type = 0;
+				start_update_flag = 1;
+				tcp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
+			}
+			else
+			{
+				memset(md5sum, 0, 16);
+				tsize = 0;
+				total_bytes = 0;
+			}
+			NOP();
+		} else if (!(memcmp("golden", &rxbuffer[total_bytes-6], 6))) {
+			uint8_t cacl_md5sum[16];
+			total_bytes -= 6;
+			md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+			if(memcmp(md5sum, cacl_md5sum, 16)==0)
+			{
+				start_update_flag = 1;
+				start_update_type = 1;
+				tcp_update_svr_send_msg("Start QSPI Update\r\n");
+			}
+			else
+			{
+				memset(md5sum, 0, 16);
+				tsize = 0;
+				total_bytes = 0;
+			}
+			NOP();
+		}
+
     	tcp_server_close(tpcb);
+    	client_pcb = NULL;
+//    	send_msg_enabled = 0 ;
         bsp_printf("tcp connection closed\r\n");
         return ERR_OK;
     }
     q = p;
 
-    if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
-        start_update_flag = 1;
-        tcp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
-    } else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
+    if (!(memcmp("md5sum", p->payload, 6))) {
+		memcpy(md5sum, p->payload + 6, 16);
+		memcpy(&tsize, p->payload + 6 + 16, 4);
+		NOP();
+	} else if (q->tot_len == 6 && !(memcmp("update", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_type = 0;
+			start_update_flag = 1;
+			tcp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
+		}
+		else
+		{
+			memset(md5sum, 0, 16);
+			tsize = 0;
+			total_bytes = 0;
+		}
+		NOP();
+    } else if (q->tot_len == 6 && !(memcmp("golden", p->payload, 6))) {
+		uint8_t cacl_md5sum[16];
+		md5_sum(rxbuffer, total_bytes, cacl_md5sum);
+		if(memcmp(md5sum, cacl_md5sum, 16)==0)
+		{
+			start_update_flag = 1;
+			start_update_type = 1;
+			tcp_update_svr_send_msg("Start QSPI Update\r\n");
+		}
+		else
+		{
+			memset(md5sum, 0, 16);
+			tsize = 0;
+			total_bytes = 0;
+		}
+		NOP();
+	} else if (q->tot_len == 5 && !(memcmp("clear", p->payload, 5))) {
         start_update_flag = 0;
         total_bytes = 0;
         tcp_update_svr_send_msg("Clear received data\r\n");
@@ -136,20 +214,20 @@ static err_t tcp_update_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pb
         memcpy(&rxbuffer[total_bytes], q->payload, q->len);
         total_bytes += q->len;
         // TODO: checksum
-//        if(total_bytes == 15043010)
-//        {
-			if(!(memcmp("update", &rxbuffer[total_bytes-6], 6)))
-			{
-//				NOP();
-				total_bytes -= 6;
-				start_update_flag = 1;
-				tcp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
-			}
-//			else
+////        if(total_bytes == 15043010)
+////        {
+//			if(!(memcmp("update", &rxbuffer[total_bytes-6], 6)))
 //			{
-//				NOP();
+////				NOP();
+//				total_bytes -= 6;
+//				start_update_flag = 1;
+//				tcp_update_svr_send_msg("\r\nStart QSPI Update\r\n");
 //			}
-//        }
+////			else
+////			{
+////				NOP();
+////			}
+////        }
     }
 
     tcp_recved(tpcb, p->tot_len);
@@ -190,6 +268,7 @@ static void tcp_server_err(void *arg, err_t err)
 //	u64_t diff_ms = now - server.start_time;
 	tcp_server_close(client_pcb);
 	client_pcb = NULL;
+//	send_msg_enabled = 0;
 //	tcp_conn_report(diff_ms, TCP_ABORTED_REMOTE);
 	bsp_printf("tcp_update_ser: Connection aborted\n\r");
 }
@@ -198,7 +277,7 @@ static err_t accept_callback(void *arg, struct tcp_pcb *newpcb, err_t err)
 {
     bsp_printf("tcp_update_ser: Connection Accepted\r\n");
     client_pcb = newpcb;
-
+//    send_msg_enabled = 1;
     tcp_recv(client_pcb, tcp_update_recv_callback);
     tcp_arg(client_pcb, NULL);
     tcp_err(client_pcb, tcp_server_err);
@@ -280,7 +359,7 @@ void transfer_tcp_update_data(void)
         bsp_printf("file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         sprintf(msg, "file size of BOOT.bin is %lu Bytes\r\n", total_bytes);
         tcp_update_svr_send_msg(msg);
-        if (qspi_update(total_bytes, rxbuffer) != XST_SUCCESS)
+        if (qspi_update(total_bytes, rxbuffer, start_update_type) != XST_SUCCESS)
         {
         	tcp_update_svr_send_msg("Update Qspi Error!\r\n");
             bsp_printf("Update Qspi Error!\r\n");
@@ -289,6 +368,8 @@ void transfer_tcp_update_data(void)
         {
             total_bytes = 0;
         }
+    	memset(md5sum, 0, 16);
+    	tsize = 0;
 	}
     start_update_flag = 0;
 }

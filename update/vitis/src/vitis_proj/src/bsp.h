@@ -11,6 +11,8 @@
 //#include <assert.h>
 //#include <ctype.h>
 
+#define __BSP_VER__ 0x00000002
+
 /*
  * PLATFORM_ZYNQ or PLATFORM_ZYNQMP defined in xparameters.h
 #if defined (__arm__) && !defined (ARMR5)
@@ -149,6 +151,7 @@ extern INTC InterruptController;	/* Instance of the Interrupt Controller */
 #include "axi_timer/axi_timer.h"
 #include "uartlite_fifo/uartlite_fifo.h"
 #include "hwicap/hwicap.h"
+#include "hot_reset/hot_reset.h"
 
 #if defined (MODBUS_RTU_SLAVE)
 #if !defined (__RS485_H__)
@@ -158,6 +161,7 @@ extern INTC InterruptController;	/* Instance of the Interrupt Controller */
 #endif // MODBUS_RTU_SLAVE
 
 // 自定义数据头文件
+#include "md5_b/md5_b.h"
 #include "serdes/serdes.h"
 
 // lwip servers
