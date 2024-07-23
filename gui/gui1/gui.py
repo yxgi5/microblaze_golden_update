@@ -841,7 +841,7 @@ class MyDialog(QtWidgets.QMainWindow):
                     self.ut = udp_logic.udp_logic(server_host=self.ipaddr)
                     #self.ut = udp_logic.udp_logic(server_host='192.168.1.10')
                     self.m1 = memory_ops.memory_ops(self.ut)
-                    self.m1.read_reg(HARD_VER_ADDR)
+                    # self.m1.read_reg(HARD_VER_ADDR)
                 except Exception as ret:
                     print(ret)
                     QMessageBox.information(self,"Error!", "connection failed!")
