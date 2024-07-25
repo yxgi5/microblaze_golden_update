@@ -213,7 +213,7 @@
      </rect>
     </property>
     <property name="text">
-     <string>upgrade-all</string>
+     <string>upgrade</string>
     </property>
    </widget>
    <widget class="QTextEdit" name="textEdit_upgradeFile_out_put">
