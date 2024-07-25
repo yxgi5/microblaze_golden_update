@@ -3,7 +3,7 @@
 
 import time
 import struct
-import udp_logic
+# import udp_client
 
 class var_msg_ops():
     def __init__(self, comm_instance=None):
@@ -55,7 +55,7 @@ class var_msg_ops():
         self.index=index
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -171,7 +171,7 @@ class var_msg_ops():
     def write_config(self, buf):
         self.msg = self.write_config_prepare(buf)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
         
@@ -227,7 +227,7 @@ class var_msg_ops():
     def pwm_auto_set(self,  pwm_auto_type):
         self.msg = self.pwm_auto_prepare(pwm_auto_type)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -251,7 +251,7 @@ class var_msg_ops():
         index = 6
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -308,7 +308,7 @@ class var_msg_ops():
     def cur_ch_set(self, ch):
         self.msg = self.cur_ch_set_prepare(ch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -362,7 +362,7 @@ class var_msg_ops():
     def cur_ch_get(self):
         self.msg = self.cur_ch_get_prepare()
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -421,7 +421,7 @@ class var_msg_ops():
     def pwm_print_switch_set(self,  pwm_print_switch):
         self.msg = self.pwm_print_switch_prepare(pwm_print_switch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -445,7 +445,7 @@ class var_msg_ops():
         index = 8
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -501,7 +501,7 @@ class var_msg_ops():
     def avg_points_set(self,  pwm_print_switch):
         self.msg = self.avg_points_prepare(pwm_print_switch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -525,7 +525,7 @@ class var_msg_ops():
         index = 10
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -547,7 +547,7 @@ class var_msg_ops():
         index = 13
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -570,7 +570,7 @@ class var_msg_ops():
         index = 14
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
