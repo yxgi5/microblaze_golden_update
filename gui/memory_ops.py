@@ -3,7 +3,7 @@
 
 import time
 import struct
-import udp_client
+# import udp_client
 from enum import Enum
 
 class pravite_cmd(Enum):
@@ -387,7 +387,7 @@ class memory_ops():
         # print("0x%08x" % reg_addr)
         print('0x%08x' % cmd)
         self.msg = self.wirte_pravite_prepare(cmd, value)
-        print(self.msg)
+        # print(self.msg)
         try:
             self.ut.send(self.msg)
         except Exception as ret:

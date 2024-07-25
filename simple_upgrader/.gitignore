@@ -1,0 +1,10 @@
+__pycache__
+build/
+.idea
+
+# except for .gitkeep
+!.gitkeep
+# except for .gitignore
+!.gitignore
+
+

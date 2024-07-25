@@ -129,6 +129,7 @@ class client(metaclass=Singleton):
         # print('call close_socket\n')
         try:
             self.udp_socket.close()
+            Singleton._instances = {}
         except OSError as ret:
             # print(ret)
             pass
