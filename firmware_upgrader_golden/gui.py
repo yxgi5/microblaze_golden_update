@@ -23,8 +23,8 @@ import tftp_put
 import extract_fw
 import tcp_update
 import udp_update
-import udp_client
-import tcp_client
+# import udp_client
+# import tcp_client
 #**************************
 
 
