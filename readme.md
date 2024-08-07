@@ -169,5 +169,11 @@ isFallbacked = 0
 需要 网络建立的指示灯。网络初始化还是要几秒到十几秒，有效情况下才进行上位机操作。
 
 
+##升级文件分三个  在040工程目录下
+第一：simple_upgrader  作为平替黑金升级软件，无打印提示升级信息
+第二：firmware_upgrader  给客户的升级文件   包含TCP  UDP协议   连接只需要读版本号  可在040  zynq通用
+第三：firmware_upgrader_golden   内部使用文件   可以查看flash简单信息以及升级起始地址  可以单独升级golden区及update 
+
+
 
 

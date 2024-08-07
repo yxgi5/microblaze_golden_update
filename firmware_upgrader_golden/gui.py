@@ -21,8 +21,10 @@ import xaxis_switch_ops
 import var_msg_ops
 import tftp_put
 import extract_fw
-import tcp_updata
-import udp_updata
+import tcp_update
+import udp_update
+import udp_client
+import tcp_client
 #**************************
 
 
@@ -34,6 +36,10 @@ C0_2 = GPIO_OFFSET + 88
 
 HARD_VER_IDX = 0
 SOFT_VER_IDX = 1
+WRITE_ADDR_IDX = 2
+FLASH_INFO_IDX = 3
+FLASH_SIZE_IDX = 4
+
 
 class MyDialog(QtWidgets.QMainWindow):
     def __init__(self,parent=None):
@@ -53,6 +59,7 @@ class MyDialog(QtWidgets.QMainWindow):
         
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
+        self.ReadButton.setDisabled(True)
 
         # connection
         self.ipaddr = "192.168.1.10"
@@ -76,6 +83,7 @@ class MyDialog(QtWidgets.QMainWindow):
         self.upgrade_file_button.clicked.connect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.connect(self.upgrade_file_handler)
         self.golden_button.clicked.connect(self.golden_file_handler)
+        self.ReadButton.clicked.connect(self.read_info_handler)
         # self.upgrade_file_extract_btn.clicked.connect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.connect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.connect(self.upgrade_sw_handler)
@@ -86,6 +94,7 @@ class MyDialog(QtWidgets.QMainWindow):
         self.upgrade_file_button.clicked.disconnect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.disconnect(self.upgrade_file_handler)
         self.golden_button.clicked.disconnect(self.golden_file_handler)
+        self.ReadButton.clicked.disconnect(self.read_info_handler)
         # self.upgrade_file_extract_btn.clicked.disconnect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.disconnect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.disconnect(self.upgrade_sw_handler)
@@ -117,7 +126,37 @@ class MyDialog(QtWidgets.QMainWindow):
             except Exception as ret:
                 print(ret)
             else:
-                self.ut.udp_close()
+                self.ut.close()
+                del self.ut
+    def read_info_handler(self):
+        if(self.connection_status == True):
+            status=self.vm1.read_var(WRITE_ADDR_IDX)
+            print(status[1])
+            if status[0]:
+                print("ok, 0x%x"%status[1])
+                self.write_lable.setText("0x"+("%x"%status[1]).upper())
+            else:
+                QMessageBox.information(self,"Error!", "communication status err") 
+                print("ng")
+            
+            status=self.vm1.read_var(FLASH_INFO_IDX)
+            print(status[1])
+            if status[0]:
+                print("ok," + status[1].decode('utf-8'))
+                self.make_lable.setText(status[1].decode('utf-8'))
+            else:
+                QMessageBox.information(self,"Error!", "communication status err") 
+                print("ng")
+
+            status=self.vm1.read_var(FLASH_SIZE_IDX)
+            print(status[1])
+            if status[0]:
+                print("ok, 0x%x"%status[1])
+                self.size_lable.setText(str(status[1])+" KB")
+            else:
+                QMessageBox.information(self,"Error!", "communication status err") 
+                print("ng")
+        pass
 
     def open_upgrade_file_handler(self):
         print("select file")
@@ -125,7 +164,7 @@ class MyDialog(QtWidgets.QMainWindow):
             self, 'choose the file', options=QFileDialog.DontUseNativeDialog)
         self.textEdit_upgradeFile.setText(fileName[0])
     
-    def RecvTftpTreadSinal(self, ls):
+    def RecvSendTreadSinalHandler(self, ls):
         # 使用传回的返回值
         if(ls == ['programme exit']):
             pass   
@@ -145,12 +184,12 @@ class MyDialog(QtWidgets.QMainWindow):
             return
         print("self.textEdit_upgradeFile.text()")
         if self.comboBox.currentText() == 'UDP':
-            self.udpThread = udp_updata.UDP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text(),text)
-            self.udpThread.finishSignal.connect(self.RecvTftpTreadSinal)
+            self.udpThread = udp_update.UDP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text(),text)
+            self.udpThread.finishSignal.connect(self.RecvSendTreadSinalHandler)
             self.udpThread.start()
         else:
-            self.tcpThread = tcp_updata.TCP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text(),text)
-            self.tcpThread.finishSignal.connect(self.RecvTftpTreadSinal)
+            self.tcpThread = tcp_update.TCP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text(),text)
+            self.tcpThread.finishSignal.connect(self.RecvSendTreadSinalHandler)
             self.tcpThread.start()
     def upgrade_file_handler(self):
         self.file_handle('update')
@@ -173,37 +212,29 @@ class MyDialog(QtWidgets.QMainWindow):
             QMessageBox.information(self,"Error!", "ip address errrrror!") 
         else:
             self.ipaddr = self.ipaddr_lineEdit.text()
+
             try:
-                #待修改
-                # self.check_connection(self.ipaddr)
-                try:
-                    self.ut = udp_logic.udp_logic(server_host=self.ipaddr)
-                    # self.ut = udp_logic.udp_logic(server_host='192.168.1.10')
-                    self.m1 = memory_ops.memory_ops(self.ut)
-                    # self.m1.read_reg(0x80000000)
-                except Exception as ret:
-                    print(ret)
-                    QMessageBox.information(self,"Error!", "connection failed!")
-                    self.ut.udp_close()
-                    del self.ut
-                    return
-                # self.timer.start(1000)
-                try:
-                    self.connection_status = True
-                    self.ipaddr_disconnect_btn.setDisabled(False)
-                    self.ipaddr_connect_btn.setDisabled(True)
-                    self.comboBox.setDisabled(True)
-                    self.vm1 = var_msg_ops.var_msg_ops(self.ut)
-                    
-                except Exception as ret:
-                    print(ret)
-                    QMessageBox.information(self,"Error!", "connection failed!")
-                    self.ut.udp_close()
-                    del self.ut
+                    # self.ut = udp_logic.udp_logic(server_host=self.ipaddr)
+                if(self.comboBox.currentText() == 'UDP'):
+                    self.ut = udp_client.client(server_host=self.ipaddr)
+                else:
+                    self.ut = tcp_client.client(server_host=self.ipaddr)
                 
             except Exception as ret:
-                QMessageBox.information(self,"Error!", "target address not alive!") 
-
+                print(ret)
+                QMessageBox.information(self,"Error!", "connection failed!")
+                self.ut.close()
+                del self.ut
+                return
+            else:
+                # self.timer.start(1000)
+                self.m1 = memory_ops.memory_ops(self.ut)
+                self.vm1 = var_msg_ops.var_msg_ops(self.ut)
+                self.connection_status = True
+                self.ipaddr_disconnect_btn.setDisabled(False)
+                self.ipaddr_connect_btn.setDisabled(True)
+                self.comboBox.setDisabled(True)
+                    
             if(self.connection_status == True):
                 status=self.vm1.read_var(HARD_VER_IDX)
                 if status[0]:
@@ -223,7 +254,7 @@ class MyDialog(QtWidgets.QMainWindow):
                 self.ConnectSignalSlot()
                 self.upgrade_file_button.setDisabled(False)
                 self.upgrade_button.setDisabled(False)
-
+                self.ReadButton.setDisabled(False)
                 pass
             pass
         pass
@@ -231,9 +262,13 @@ class MyDialog(QtWidgets.QMainWindow):
     def clear_display(self):
         self.textEdit_upgradeFile.setText("")
         self.hardware_ver_label.setText("?")
-        self.firmware_ver_label.setText("?")    
+        self.firmware_ver_label.setText("?")   
+        self.write_lable.setText("?")
+        self.make_lable.setText("?")
+        self.size_lable.setText("?")   
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
+        self.ReadButton.setDisabled(True)
 
         # print("clear_display")
         pass
@@ -243,10 +278,10 @@ class MyDialog(QtWidgets.QMainWindow):
         self.ipaddr_disconnect_btn.setDisabled(True)
         self.ipaddr_connect_btn.setDisabled(False)
         self.comboBox.setDisabled(False)
-        self.timer.stop()
+        # self.timer.stop()
         self.connection_status = False
+        self.ut.close()
 
-        self.ut.udp_close()
         del self.m1
         del self.vm1
         del self.ut

@@ -3,7 +3,7 @@
 
 import time
 import struct
-import udp_logic
+# import udp_client
 
 class var_msg_ops():
     def __init__(self, comm_instance=None):
@@ -55,7 +55,7 @@ class var_msg_ops():
         self.index=index
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -68,11 +68,17 @@ class var_msg_ops():
         self.ut.recieved_even.clear() # must clear
         result.append(True)#0
         recv_msg= self.recv_msg_prepare(self.ut.recv_msg)
-        if(self.index==0)  or (self.index==1) :
+        if(self.index==0)  or (self.index==1) or (self.index==2) or (self.index==4):
             data1=recv_msg[7:11]
             value=struct.unpack('I',data1)[0]
             result.append(value)
-        elif(self.index==2) or (self.index==12) :
+        elif(self.index==3):
+            read_len = len(recv_msg)-8
+            data1=recv_msg[7:7+read_len]
+            # print(data1)
+            # value=struct.unpack('6b',data1)[0]
+            result.append(data1)
+        elif(self.index==10) or (self.index==12) :
             if(len(recv_msg)<36):
                 result[0] = False
                 return result
@@ -171,7 +177,7 @@ class var_msg_ops():
     def write_config(self, buf):
         self.msg = self.write_config_prepare(buf)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
         
@@ -227,7 +233,7 @@ class var_msg_ops():
     def pwm_auto_set(self,  pwm_auto_type):
         self.msg = self.pwm_auto_prepare(pwm_auto_type)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -251,7 +257,7 @@ class var_msg_ops():
         index = 6
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -308,7 +314,7 @@ class var_msg_ops():
     def cur_ch_set(self, ch):
         self.msg = self.cur_ch_set_prepare(ch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -362,7 +368,7 @@ class var_msg_ops():
     def cur_ch_get(self):
         self.msg = self.cur_ch_get_prepare()
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -421,7 +427,7 @@ class var_msg_ops():
     def pwm_print_switch_set(self,  pwm_print_switch):
         self.msg = self.pwm_print_switch_prepare(pwm_print_switch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -445,7 +451,7 @@ class var_msg_ops():
         index = 8
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -501,7 +507,7 @@ class var_msg_ops():
     def avg_points_set(self,  pwm_print_switch):
         self.msg = self.avg_points_prepare(pwm_print_switch)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -525,7 +531,7 @@ class var_msg_ops():
         index = 10
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -547,7 +553,7 @@ class var_msg_ops():
         index = 13
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -570,7 +576,7 @@ class var_msg_ops():
         index = 14
         self.msg = self.read_var_prepare(index)
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             

@@ -16,8 +16,8 @@ import memory_ops
 import check_ip_addr
 import check_ip_alive
 import var_msg_ops
-import tcp_updata
-import udp_updata
+import tcp_update
+import udp_update
 
 
 HARD_VER_IDX = 0
@@ -136,11 +136,11 @@ class MyDialog(QtWidgets.QMainWindow):
             return
         print("self.textEdit_upgradeFile.text()")
         if self.comboBox.currentText() == 'UDP':
-            self.udpThread = udp_updata.UDP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text())
+            self.udpThread = udp_update.UDP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text())
             self.udpThread.finishSignal.connect(self.RecvSendTreadSinalHandler)
             self.udpThread.start()
         else:
-            self.tcpThread = tcp_updata.TCP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text())
+            self.tcpThread = tcp_update.TCP_sent_thread(self.textEdit_upgradeFile.text(),self.ipaddr_lineEdit.text(),self.port_set.text())
             self.tcpThread.finishSignal.connect(self.RecvSendTreadSinalHandler)
             self.tcpThread.start()
     def thread_cancle(self):

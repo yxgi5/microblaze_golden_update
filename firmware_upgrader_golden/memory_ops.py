@@ -3,7 +3,7 @@
 
 import time
 import struct
-import udp_logic
+# import udp_client
 from enum import Enum
 
 class pravite_cmd(Enum):
@@ -116,7 +116,7 @@ class memory_ops():
         self.msg = self.read_prepare(reg_addr)
        
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -140,7 +140,7 @@ class memory_ops():
         self.msg = self.wirte_prepare(reg_addr, reg_value)
         
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -197,7 +197,7 @@ class memory_ops():
     def read_bulk(self, reg_addr, cnt):
         msg = self.read_bulk_prepare(reg_addr, cnt)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -261,7 +261,7 @@ class memory_ops():
     def write_bulk(self, reg_addr, send_data):
         msg = self.write_bulk_prepare(reg_addr, send_data)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
             
@@ -316,7 +316,7 @@ class memory_ops():
     def read_pravite_msg(self, msg_cmd, msg_len):
         msg = self.read_pmsg_prepare(msg_cmd, msg_len)
         try:
-            self.ut.udp_send(msg)
+            self.ut.send(msg)
         except Exception as ret:
             raise Exception(ret)
 
@@ -379,7 +379,7 @@ class memory_ops():
         self.msg = self.wirte_pravite_prepare(cmd, value)
 
         try:
-            self.ut.udp_send(self.msg)
+            self.ut.send(self.msg)
         except Exception as ret:
             raise Exception(ret)
 
