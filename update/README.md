@@ -20,3 +20,5 @@ vivado 里 Momory Part 选择”MT40A512M16HA-083E” 跑在 2400 Mbps, ref to A
 
 也可以不选，先下载bitstream，再debug
 
+# dd for windows
+bat脚本系列需要把`write_cfgmem.tcl`生成的文件前面几个MB去掉，`dd for windows`就可以达到这个目的
