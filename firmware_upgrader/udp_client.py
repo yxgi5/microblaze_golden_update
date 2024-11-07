@@ -62,6 +62,7 @@ class client(metaclass=Singleton):
         :return:
         """
         self.udp_socket = socket(AF_INET, SOCK_DGRAM)
+        self.udp_socket.bind(('',6666))
         self.client_thread = Thread(target=self.client_concurrency)
         self.client_thread.start()
         self.link = True

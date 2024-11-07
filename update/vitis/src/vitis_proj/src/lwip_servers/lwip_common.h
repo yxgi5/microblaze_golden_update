@@ -32,6 +32,9 @@
 extern volatile int TcpFastTmrFlag;
 extern volatile int TcpSlowTmrFlag;
 
+extern u32 FlashMake;
+extern u32 FCTIndex;	/* Flash configuration table index */
+
 #if defined (XPAR_XEMACPS_NUM_INSTANCES)
 #define PLATFORM_EMAC_BASEADDR XPAR_XEMACPS_0_BASEADDR
 #endif // XPAR_XEMACPS_NUM_INSTANCES

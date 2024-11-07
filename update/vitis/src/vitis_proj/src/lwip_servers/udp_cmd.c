@@ -5,6 +5,10 @@
 
 //static struct udp_pcb *client_pcb = NULL;
 
+extern FlashInfo Flash_Config_Table[28];
+extern u32 FlashMake;
+extern u32 FCTIndex;	/* Flash configuration table index */
+
 void print_udp_cmd_header(void)
 {
     bsp_printf("%20s %6d\r\n", "UDP CMD", UDP_CMD_SVR_PORT);
@@ -225,7 +229,7 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		{
 //			uint16_t major = __SW_VER_MAJOR__;
 //			uint16_t minor = __SW_VER_MINOR__;
-			uint32_t ver = AXI_LITE_REG_mReadReg(XPAR_PROCESSOR_SUBSYSTEM_AXI_LITE_REG_0_S00_AXI_BASEADDR, AXI_LITE_REG_S00_AXI_SLV_REG0_OFFSET);
+			uint32_t ver = 0x00900000;
 //			msg_send = (uint32_t)(((uint32_t)major)<<16) + (uint32_t)minor;
 			msg_send = ver;
 
@@ -239,13 +243,34 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		{
 //			uint16_t major = __SW_VER_MAJOR__;
 //			uint16_t minor = __SW_VER_MINOR__;
-			uint32_t ver = __SW_VER__;
+			uint32_t ver = FlashMake;
+			char *send_arr = NULL;
+			if(FlashMake == MICRON_ID_BYTE0)
+			{
+				send_arr = "MICRON";
+			}
+			else if(FlashMake == SPANSION_ID_BYTE0)
+			{
+				send_arr = "SPANSION";
+			}
+			else if(FlashMake == WINBOND_ID_BYTE0)
+			{
+				send_arr = "WINBOND";
+			}
+			else if(FlashMake == MACRONIX_ID_BYTE0)
+			{
+				send_arr = "MACRONIX";
+			}
+			else if(FlashMake == ISSI_ID_BYTE0)
+			{
+				send_arr = "ISSI";
+			}
 //			msg_send = (uint32_t)(((uint32_t)major)<<16) + (uint32_t)minor;
-			msg_send = ver;
-
+//			msg_send = ver;
+			bsp_printf("string = %s,len = %d\r\n",send_arr,strlen(send_arr));
 			memcpy(send_buf,receivebuf,7);
-			memcpy(send_buf+7,&msg_send,4);
-			sendlen = 12;
+			memcpy(send_buf+7,send_arr,strlen(send_arr));
+			sendlen = 7+strlen(send_arr)+1;
 			send_buf[sendlen-1] = checksum(send_buf,sendlen-1); 
 			memcpy(send_buf,&sendlen,2);
 		}
@@ -253,7 +278,8 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		{
 //			uint16_t major = __SW_VER_MAJOR__;
 //			uint16_t minor = __SW_VER_MINOR__;
-			uint32_t ver = __SW_VER__;
+			FlashInfo*flash_ptr=&Flash_Config_Table[FCTIndex];
+			uint32_t ver = (flash_ptr->FlashDeviceSize)/1024;
 //			msg_send = (uint32_t)(((uint32_t)major)<<16) + (uint32_t)minor;
 			msg_send = ver;
 
