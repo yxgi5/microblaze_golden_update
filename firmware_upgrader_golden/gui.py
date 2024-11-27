@@ -54,12 +54,14 @@ class MyDialog(QtWidgets.QMainWindow):
         self.show() # Show the GUI
     #初始化窗口
     def setupUi(self):
-        self.setFixedSize(1050,750)
+        self.setFixedSize(1024,800)
         self.connection_status = False
         
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
-        self.ReadButton.setDisabled(True)
+        self.upgrade_button_golden.setDisabled(True)
+        self.read_flash_info_button.setDisabled(True)
+        self.pushButton_rst_all.setDisabled(True)
 
         # connection
         self.ipaddr = "192.168.1.10"
@@ -82,8 +84,9 @@ class MyDialog(QtWidgets.QMainWindow):
         #upgrade file
         self.upgrade_file_button.clicked.connect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.connect(self.upgrade_file_handler)
-        self.golden_button.clicked.connect(self.golden_file_handler)
-        self.ReadButton.clicked.connect(self.read_info_handler)
+        self.upgrade_button_golden.clicked.connect(self.golden_file_handler)
+        self.read_flash_info_button.clicked.connect(self.read_flash_info_handler)
+        self.pushButton_rst_all.clicked.connect(self.pushButton_rst_all_handler)
         # self.upgrade_file_extract_btn.clicked.connect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.connect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.connect(self.upgrade_sw_handler)
@@ -93,8 +96,9 @@ class MyDialog(QtWidgets.QMainWindow):
         #upgrade
         self.upgrade_file_button.clicked.disconnect(self.open_upgrade_file_handler)
         self.upgrade_button.clicked.disconnect(self.upgrade_file_handler)
-        self.golden_button.clicked.disconnect(self.golden_file_handler)
-        self.ReadButton.clicked.disconnect(self.read_info_handler)
+        self.upgrade_button_golden.clicked.disconnect(self.golden_file_handler)
+        self.read_flash_info_button.clicked.disconnect(self.read_flash_info_handler)
+        self.pushButton_rst_all.clicked.disconnect(self.pushButton_rst_all_handler)
         # self.upgrade_file_extract_btn.clicked.disconnect(self.upgrade_extract_handler)
         # self.upgrade_button_fpga.clicked.disconnect(self.upgrade_fpga_handler)
         # self.upgrade_button_sw.clicked.disconnect(self.upgrade_sw_handler)
@@ -128,7 +132,7 @@ class MyDialog(QtWidgets.QMainWindow):
             else:
                 self.ut.close()
                 del self.ut
-    def read_info_handler(self):
+    def read_flash_info_handler(self):
         if(self.connection_status == True):
             status=self.vm1.read_var(WRITE_ADDR_IDX)
             print(status[1])
@@ -156,6 +160,13 @@ class MyDialog(QtWidgets.QMainWindow):
             else:
                 QMessageBox.information(self,"Error!", "communication status err") 
                 print("ng")
+        pass
+
+    def pushButton_rst_all_handler(self):
+        try:
+            self.vm1.rst_set(1)
+        except Exception as ret:
+            print(ret)
         pass
 
     def open_upgrade_file_handler(self):
@@ -254,7 +265,9 @@ class MyDialog(QtWidgets.QMainWindow):
                 self.ConnectSignalSlot()
                 self.upgrade_file_button.setDisabled(False)
                 self.upgrade_button.setDisabled(False)
-                self.ReadButton.setDisabled(False)
+                self.upgrade_button_golden.setDisabled(False)
+                self.read_flash_info_button.setDisabled(False)
+                self.pushButton_rst_all.setDisabled(False)
                 pass
             pass
         pass
@@ -268,7 +281,9 @@ class MyDialog(QtWidgets.QMainWindow):
         self.size_lable.setText("?")   
         self.upgrade_file_button.setDisabled(True)
         self.upgrade_button.setDisabled(True)
-        self.ReadButton.setDisabled(True)
+        self.upgrade_button_golden.setDisabled(True)
+        self.read_flash_info_button.setDisabled(True)
+        self.pushButton_rst_all.setDisabled(True)
 
         # print("clear_display")
         pass

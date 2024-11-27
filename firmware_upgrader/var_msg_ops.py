@@ -268,7 +268,62 @@ class var_msg_ops():
         value=struct.unpack('I',data1)[0]
         result.append(value)
         return result
+    
+    def rst_set_prepare (self, val):
+        index = 7
+        msg = []
         
+        # 消息长占位
+        msg.insert(0, 0x00)
+        msg.insert(1, 0x00)
+        
+        # 预留段
+        msg.insert(2, 0x00)
+        msg.insert(3, 0x00)
+        
+        # 消息代码
+        msg.insert(4, 0x40)
+        
+        # 消息体
+        msg.insert(5, index&0xff)
+        msg.insert(6, (index>>8)&0xff)
+        
+        msg.insert(7, val&0xff)
+        # msg.insert(8, (Kp>>8)&0xff)
+        # msg.insert(9,  Ki&0xff)
+        # msg.insert(10, (Ki>>8)&0xff)
+        
+        # 消息长
+        msg_len=len(msg)+1
+        msg[0] = (msg_len&0xff)
+        msg[1] = ((msg_len>>8)&0xff)
+        
+        # 校验和
+        checsum = ((~(sum(msg) & 0xff))&0xff)
+        msg.append(checsum)
+
+        return struct.pack('B'*len(msg), *msg)    		
+    def rst_set(self, val):
+        self.msg = self.rst_set_prepare(val)
+        try:
+            self.ut.send(self.msg)
+        except Exception as ret:
+            raise Exception(ret)
+            
+        status = self.ut.recieved_even.wait(0.1)
+        result=[]
+        if status is not True:
+            raise Exception("Recv timeout")
+            result.append(False)
+            return result
+        self.ut.recieved_even.clear() # must clear
+        result.append(True)
+        recv_msg= self.recv_msg_prepare(self.ut.recv_msg)
+        
+        data1=recv_msg[7:8]
+        value=struct.unpack('B',data1)[0]
+        result.append(value)
+        return result    
         
     def cur_ch_set_prepare(self, ch):
         index = 5

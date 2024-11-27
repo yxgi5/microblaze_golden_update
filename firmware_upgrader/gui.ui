@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1013</width>
-    <height>750</height>
+    <width>1024</width>
+    <height>800</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -30,7 +30,7 @@
     <rect>
      <x>10</x>
      <y>40</y>
-     <width>71</width>
+     <width>101</width>
      <height>21</height>
     </rect>
    </property>
@@ -41,7 +41,7 @@
   <widget class="QLineEdit" name="ipaddr_lineEdit">
    <property name="geometry">
     <rect>
-     <x>90</x>
+     <x>100</x>
      <y>40</y>
      <width>181</width>
      <height>21</height>
@@ -181,9 +181,9 @@
     <property name="geometry">
      <rect>
       <x>20</x>
-      <y>20</y>
+      <y>30</y>
       <width>131</width>
-      <height>21</height>
+      <height>31</height>
      </rect>
     </property>
     <property name="text">
@@ -194,7 +194,7 @@
     <property name="geometry">
      <rect>
       <x>720</x>
-      <y>20</y>
+      <y>30</y>
       <width>111</width>
       <height>31</height>
      </rect>
@@ -206,8 +206,8 @@
    <widget class="QPushButton" name="upgrade_button">
     <property name="geometry">
      <rect>
-      <x>840</x>
-      <y>20</y>
+      <x>850</x>
+      <y>30</y>
       <width>121</width>
       <height>31</height>
      </rect>
@@ -219,10 +219,10 @@
    <widget class="QTextEdit" name="textEdit_upgradeFile_out_put">
     <property name="geometry">
      <rect>
-      <x>10</x>
-      <y>60</y>
+      <x>20</x>
+      <y>70</y>
       <width>951</width>
-      <height>351</height>
+      <height>341</height>
      </rect>
     </property>
    </widget>
@@ -230,7 +230,7 @@
     <property name="geometry">
      <rect>
       <x>160</x>
-      <y>20</y>
+      <y>30</y>
       <width>531</width>
       <height>31</height>
      </rect>
@@ -240,7 +240,7 @@
   <widget class="QLineEdit" name="port_set">
    <property name="geometry">
     <rect>
-     <x>90</x>
+     <x>100</x>
      <y>90</y>
      <width>181</width>
      <height>21</height>
@@ -252,8 +252,8 @@
     <rect>
      <x>10</x>
      <y>90</y>
-     <width>54</width>
-     <height>16</height>
+     <width>81</width>
+     <height>21</height>
     </rect>
    </property>
    <property name="text">
@@ -263,7 +263,7 @@
   <widget class="QComboBox" name="comboBox">
    <property name="geometry">
     <rect>
-     <x>90</x>
+     <x>100</x>
      <y>140</y>
      <width>181</width>
      <height>21</height>
@@ -275,12 +275,25 @@
     <rect>
      <x>10</x>
      <y>140</y>
-     <width>54</width>
-     <height>12</height>
+     <width>81</width>
+     <height>16</height>
     </rect>
    </property>
    <property name="text">
     <string>protocol</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="pushButton_rst_all">
+   <property name="geometry">
+    <rect>
+     <x>850</x>
+     <y>750</y>
+     <width>121</width>
+     <height>31</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Reset All</string>
    </property>
   </widget>
  </widget>
