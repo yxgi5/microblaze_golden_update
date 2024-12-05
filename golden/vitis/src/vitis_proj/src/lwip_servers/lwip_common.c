@@ -130,6 +130,7 @@ void start_applications(void)
 #if defined (UDP_COMMAND_SRV)
 	start_udp_cmd_application();
 #endif // #if defined (UDP_COMMAND_SRV)
+
 }
 
 void transfer_data(struct netif *netif)

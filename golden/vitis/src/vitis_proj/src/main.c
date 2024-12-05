@@ -82,6 +82,16 @@ int main()
 
     init_platform(); // include interrupts setup
 
+//
+//#if defined(XPAR_XGPIO_NUM_INSTANCES)
+//    Status = xgpio_setup(&XGpioOutput, XPAR_GPIO_0_DEVICE_ID, 0, 0) ;
+//    if (Status != XST_SUCCESS)
+//	{
+//    	Xil_Assert(__FILE__, __LINE__);
+//		return XST_FAILURE ;
+//	}
+//#endif // XPAR_XGPIO_NUM_INSTANCES
+
 #if defined(XPAR_XGPIO_I2C_0_AXI_GPIO_0_DEVICE_ID)
     Status = xgpio_i2c_init();
     if (Status != XST_SUCCESS)
@@ -90,7 +100,7 @@ int main()
 		return XST_FAILURE ;
 	}
 //#elif defined (XPAR_XGPIO_NUM_INSTANCES)
-//    Status = xgpio_setup(&XGpioInst, XPAR_GPIO_0_DEVICE_ID, 0, 0);
+//    Status = xgpio_setup(&XGpioInst, XPAR_AXI_GPIO_0_DEVICE_ID, 0, 0);
 //    if (Status != XST_SUCCESS)
 //	{
 //		Xil_Assert(__FILE__, __LINE__);
@@ -102,6 +112,19 @@ int main()
     XIic_WriteReg(XPAR_IIC_0_BASEADDR, XIIC_GPO_REG_OFFSET, 0);
 #endif // XPAR_AXI_IIC_0_DEVICE_ID
 
+//#if defined(XPAR_AXI_GPIO_0_DEVICE_ID)
+//	Status = xgpio_setup(&XGpioInst, XPAR_AXI_GPIO_0_DEVICE_ID, 0, 0);
+//	if (Status != XST_SUCCESS)
+//	{
+//		Xil_Assert(__FILE__, __LINE__);
+//		//return XST_FAILURE ;
+//	}
+//	XGpio_DiscreteWrite(&XGpioInst, 1, 0); // all pin output low
+//#endif // XPAR_AXI_GPIO_0_DEVICE_ID
+
+#if defined (XPAR_XGPIOPS_NUM_INSTANCES)
+    PsGpioSetup(&Gpio, XPAR_PSU_GPIO_0_DEVICE_ID);
+#endif
 
     bsp_printf("\r\n\r\n***************************\n\r");
     bsp_printf("this is golden image\n\r");
@@ -128,6 +151,12 @@ int main()
 //    MODS_VarInit();
 //#endif // MODBUS_RTU_SLAVE
 //#endif // __UARTLITE_FIFO_H__
+
+#if 0
+	while(!XUartLite_IsTransmitEmpty(STDOUT_BASEADDRESS));
+    WATCHDOG_TIMER_CFG(0x4000000F);
+    ISSUE_IPROG(0);
+#endif
 
 #if defined(__SIL9136_H__)
     sil9136_config();
@@ -227,6 +256,24 @@ int main()
 		return XST_FAILURE ;
 	}
 #endif // XPAR_XVPROCSS_NUM_INSTANCES
+
+#if defined (XPAR_XCSI2TX_NUM_INSTANCES)
+	Status = csi_tx_config();
+	if (Status != XST_SUCCESS)
+	{
+		Xil_Assert(__FILE__, __LINE__);
+		return XST_FAILURE ;
+	}
+#endif // XPAR_XCSI2TX_NUM_INSTANCES
+
+//#if defined (XPAR_XCSI_NUM_INSTANCES)
+//	Status = csi_rx_config();
+//	if (Status != XST_SUCCESS)
+//	{
+//		Xil_Assert(__FILE__, __LINE__);
+//		return XST_FAILURE ;
+//	}
+//#endif // XPAR_XCSI_NUM_INSTANCES
 
 #if defined (UDP_UPDATE) || defined (TCP_UPDATE) || defined (TCP_COMMAND_SRV) || defined (UDP_COMMAND_SRV)
 	lwip_common_init(&server_netif);

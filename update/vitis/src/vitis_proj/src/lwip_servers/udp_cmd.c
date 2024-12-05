@@ -201,7 +201,12 @@ void udp_cmd_recv_callback(void *arg, struct udp_pcb *upcb, struct pbuf *p,
 		{
 //			uint16_t major = __SW_VER_MAJOR__;
 //			uint16_t minor = __SW_VER_MINOR__;
+#if defined (XPAR_AXI_LITE_REG_NUM_INSTANCES) && (XPAR_AXI_LITE_REG_0_DEVICE_ID == 0)
 			uint32_t ver = __HW_VER__;
+#else
+			uint32_t ver = 0;
+#endif
+
 //			msg_send = (uint32_t)(((uint32_t)major)<<16) + (uint32_t)minor;
 			msg_send = ver;
 
