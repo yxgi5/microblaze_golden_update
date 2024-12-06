@@ -161,7 +161,7 @@ void transfer_data(struct netif *netif)
 	if(reset_pl)
 	{
 		reset_pl = 0;
-//	    ISSUE_IPROG(0x00900000);
+//	    ISSUE_IPROG(0x00A00000);
 		ISSUE_IPROG(0);
 	}
 }

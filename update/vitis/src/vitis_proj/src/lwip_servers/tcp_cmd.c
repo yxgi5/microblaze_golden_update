@@ -270,7 +270,7 @@ static err_t tcp_cmd_recv_callback(void *arg, struct tcp_pcb *tpcb, struct pbuf 
 		{
 //			uint16_t major = __SW_VER_MAJOR__;
 //			uint16_t minor = __SW_VER_MINOR__;
-			uint32_t ver = 0x00900000; // keep same as type==0 in qspi_update()
+			uint32_t ver = 0x00A00000; // keep same as type==0 in qspi_update()
 //			msg_send = (uint32_t)(((uint32_t)major)<<16) + (uint32_t)minor;
 			msg_send = ver;
 

@@ -92,7 +92,7 @@ bash -i -c "sleep 1 && du -b ./output/fsbl.bin | awk '{print substr($1,$2)}' | x
 copy /b .\sdk_workspace\fsbl\_ide\bitstream\download.bit .\output\download.bit
 vivado -mode batch -source write_cfgmem.tcl
 
-dd.exe if=.\output\BOOT.bin bs=1 skip=9437184 of=.\output\output.bin
+dd.exe if=.\output\BOOT.bin bs=1 skip=10485760 of=.\output\output.bin
 
 pause
 

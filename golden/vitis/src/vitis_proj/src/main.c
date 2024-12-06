@@ -77,7 +77,7 @@ int main()
     	{
     		WATCHDOG_TIMER_CFG(0x40400000); // watch about 2s
     	}
-    	ISSUE_IPROG(0x00900000);
+    	ISSUE_IPROG(0x00A00000);
     }
 
     init_platform(); // include interrupts setup

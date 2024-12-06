@@ -100,7 +100,7 @@ else
     echo -e "\033[42;31m Generate BOOT.bin done!!! Press any key to exit \033[0m"
 fi
 
-dd if=./output/BOOT.bin bs=1 skip=9437184 of=./output/output.bin
+dd if=./output/BOOT.bin bs=1 skip=10485760 of=./output/output.bin
 #dd if=./output/output.bin bs=1024k count=8 of=./output/output_broken.bin
 
 bash -c "source clean.sh -b && exit"
